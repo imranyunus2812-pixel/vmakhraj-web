@@ -1,79 +1,77 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#06282a">
-  <title>V-Makhraj 3D</title>
-  <link rel="icon" href="TemplateData/favicon.ico">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+  <title>MakhrajSystem</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#06282a; }
-    #unity-container { position:fixed; inset:0; width:100%; height:100%; background:#06282a; }
-    #unity-canvas { display:block; width:100%; height:100%; outline:none; background:#06282a; }
-    #unity-loading-container { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,40,42,.92); z-index:2; }
-    #unity-loading-box { width:min(78%,320px); text-align:center; color:#f0d58c; font:14px/1.5 system-ui,sans-serif; }
-    #unity-loading-title { margin-bottom:12px; font-weight:600; }
-    #unity-progress-track { width:100%; height:8px; overflow:hidden; border-radius:20px; background:rgba(240,213,140,.18); border:1px solid rgba(240,213,140,.45); }
-    #unity-progress-fill { width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#0bb7a8,#f0d58c); transition:width .15s linear; }
-    #unity-warning { position:absolute; left:50%; top:12px; transform:translateX(-50%); z-index:5; width:min(92%,600px); color:#fff; font:13px/1.4 system-ui,sans-serif; text-align:center; display:none; }
-    #unity-warning div { margin:4px 0; padding:9px 12px; border-radius:8px; background:#8b2929; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A2E; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #0B2A2E; outline: none; touch-action: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+               color: #E3B65B; font: 15px system-ui, sans-serif; background: #0B2A2E; transition: opacity .4s; }
+    #bar { width: min(60vw, 320px); height: 6px; border-radius: 3px; background: rgba(227,182,91,.2); overflow: hidden; }
+    #fill { height: 100%; width: 0; background: #E3B65B; transition: width .2s; }
+    #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px;
+              background: #0B2A2E; color: #F3EBDD; font: 16px system-ui, sans-serif; z-index: 5; }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   </style>
 </head>
 <body>
-  <main id="unity-container">
-    <canvas id="unity-canvas" tabindex="-1" aria-label="Model 3D Makhraj"></canvas>
-    <div id="unity-loading-container"><div id="unity-loading-box"><div id="unity-loading-title">Memuatkan model 3D…</div><div id="unity-progress-track"><div id="unity-progress-fill"></div></div></div></div>
-    <div id="unity-warning"></div>
-  </main>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div>Memuatkan model 3D…</div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div></div>
+  <div id="rotate">Pusingkan telefon anda ke mod landskap untuk melihat model 3D.</div>
+
   <script>
-    const canvas = document.getElementById('unity-canvas');
-    const loading = document.getElementById('unity-loading-container');
-    const progressFill = document.getElementById('unity-progress-fill');
-    const warning = document.getElementById('unity-warning');
-    let unityInstance = null;
-    function reportToWebsite(type, extra = {}) {
-      if (window.parent && window.parent !== window) window.parent.postMessage({ src:'vmakhraj-unity', type, ...extra }, '*');
-    }
-    function showUnityMessage(message, isError = false) {
-      const item = document.createElement('div'); item.textContent = message; warning.appendChild(item); warning.style.display = 'block';
-      if (!isError) setTimeout(() => item.remove(), 5000);
-    }
-    const buildUrl = 'Build';
-    const config = {
-      dataUrl: buildUrl + '/MakhrajWeb.data',
-      frameworkUrl: buildUrl + '/MakhrajWeb.framework.js',
-      codeUrl: buildUrl + '/MakhrajWeb.wasm',
-      streamingAssetsUrl: 'StreamingAssets',
-      companyName: 'DefaultCompany', productName: 'MakhrajSystem', productVersion: '0.1.0',
-      showBanner: showUnityMessage
+    var buildUrl = "Build";
+    var config = {
+      dataUrl: buildUrl + "/0cfb10463eb932b79e558ab3dfefe972.data.unityweb",
+      frameworkUrl: buildUrl + "/ec71103fcb3fe8747cdc8f00c080694b.framework.js.unityweb",
+      codeUrl: buildUrl + "/f139daddf51ef7dd864bc00f27c559f3.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "MakhrajSystem",
+      productVersion: "0.1.0",
+      showBanner: function (msg, type) { (type === "error" ? console.error : console.warn)(msg); }
     };
-    const loader = document.createElement('script');
-    loader.src = buildUrl + '/MakhrajWeb.loader.js';
-    loader.onload = () => {
-      createUnityInstance(canvas, config, (progress) => {
-        progressFill.style.width = (progress * 100) + '%';
-        reportToWebsite('progress', { value: progress });
-      }).then((instance) => {
-        unityInstance = instance; loading.style.display = 'none'; reportToWebsite('ready');
-      }).catch((error) => {
-        loading.style.display = 'none'; showUnityMessage(String(error), true);
-        reportToWebsite('error', { message:String(error) }); console.error('Unity WebGL failed to start:', error);
+    // Phones: draw at a lower resolution so it runs smoothly and uses less memory.
+    if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) {
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    }
+
+    // ---- Website <-> Unity bridge ----
+    function toWebsite(type, data) {
+      try { if (window.parent !== window) window.parent.postMessage({ source: "vmakhraj-unity", type: type, data: data }, "*"); } catch (e) {}
+    }
+    var waiting = [];   // messages that arrive before Unity is ready
+    window.addEventListener("message", function (e) {
+      var d = e.data;
+      if (!d || d.target !== "vmakhraj-unity" || !d.method) return;
+      if (window.unityInstance) window.unityInstance.SendMessage("GameManager", d.method, d.arg == null ? "" : String(d.arg));
+      else waiting.push(d);
+    });
+
+    var canvas = document.querySelector("#unity-canvas");
+    var script = document.createElement("script");
+    script.src = buildUrl + "/e9639fe62eab2a1c89c82fd37cbc9634.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        var pct = Math.round(p * 100);
+        document.querySelector("#fill").style.width = pct + "%";
+        document.querySelector("#pct").textContent = pct + "%";
+        toWebsite("progress", p);
+      }).then(function (instance) {
+        window.unityInstance = instance;
+        var l = document.querySelector("#loading");
+        l.style.opacity = 0; setTimeout(function () { l.remove(); }, 450);
+        toWebsite("loaded", "");
+        waiting.forEach(function (d) { instance.SendMessage("GameManager", d.method, d.arg == null ? "" : String(d.arg)); });
+        waiting = [];
+      }).catch(function (message) {
+        document.querySelector("#pct").textContent = "Gagal dimuatkan: " + message;
+        toWebsite("error", String(message));
       });
     };
-    loader.onerror = () => {
-      const message = 'Unity loader tidak dapat dimuatkan. Semak folder unity/Build.';
-      loading.style.display = 'none'; showUnityMessage(message, true); reportToWebsite('error', { message });
-    };
-    document.body.appendChild(loader);
-    window.addEventListener('message', (event) => {
-      const data = event.data;
-      if (!data || data.type !== 'makhraj' || !unityInstance) return;
-      const allowed = ['jauf','halq','lisan','syafatain','khaisyum'];
-      if (!allowed.includes(data.id)) return;
-      try { unityInstance.SendMessage('GameManager','TunjukMakhraj',data.id); }
-      catch (error) { console.warn('Unity makhraj selection could not be sent:', error); }
-    });
+    document.body.appendChild(script);
   </script>
 </body>
 </html>
