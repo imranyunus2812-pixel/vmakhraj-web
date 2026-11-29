@@ -7813,3 +7813,71 @@ html[data-tema] .hero-gambar.ada .slot {
         width: min(300px, 80%);
     }
 }
+
+/* =====================================================
+   VERSI 18: Kad slaid halaman Utama seragam
+   Gambar sama tinggi di setiap kad (nisbah 16:10), teks di bawah gambar.
+   ===================================================== */
+html[data-tema] .slaid-baris {
+    align-items: stretch;
+}
+
+html[data-tema] .kad-slaid {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+html[data-tema] .kad-slaid .gambar {
+    position: relative;
+    inset: auto;
+    flex: none;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+}
+
+html[data-tema] .kad-slaid .gambar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+html[data-tema] .kad-slaid .gambar .slot {
+    position: absolute;
+    inset: 12px;
+    width: auto;
+    height: auto;
+}
+
+html[data-tema] .kad-slaid .isi {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 76px 18px 20px;
+    background: var(--kad);
+}
+
+html[data-tema] .kad-slaid p {
+    max-width: none;
+}
+
+html[data-tema] .kad-slaid .pergi {
+    right: 16px;
+    bottom: 16px;
+}
+
+@media (max-width: 760px) {
+    html[data-tema] .kad-slaid {
+        min-height: 0;
+    }
+
+    html[data-tema] .kad-slaid .isi {
+        padding: 14px 70px 16px 16px;
+    }
+}
