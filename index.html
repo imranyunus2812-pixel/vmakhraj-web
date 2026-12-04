@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>V-Makhraj | Pengembaraan Makhraj Huruf</title>
     <meta name="theme-color" content="#7CC6EE">
+    <!-- Animasi pembuka logo: dimainkan sekali setiap kali web dibuka (sekali bagi setiap tab) -->
+    <script>try { if (!sessionStorage.getItem('makhraj_intro')) document.documentElement.classList.add('intro-aktif'); } catch (e) { document.documentElement.classList.add('intro-aktif'); }</script>
     <!-- Aplikasi boleh dipasang (PWA) -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" href="assets/ikon/favicon-64.png">
@@ -25,6 +27,26 @@
 </head>
 
 <body>
+    <!-- ANIMASI PEMBUKA LOGO (dikawal oleh intro.js, gaya dalam style.css "VERSI 19") -->
+    <div id="intro" class="intro" role="dialog" aria-label="V-Makhraj sedang dibuka">
+        <div class="intro-bintang" aria-hidden="true"></div>
+        <div class="intro-pentas">
+            <span class="intro-riak r1" aria-hidden="true"></span>
+            <span class="intro-riak r2" aria-hidden="true"></span>
+            <span class="intro-riak r3" aria-hidden="true"></span>
+            <span class="intro-huruf h1 arab" aria-hidden="true">ع</span>
+            <span class="intro-huruf h2 arab" aria-hidden="true">ب</span>
+            <span class="intro-huruf h3 arab" aria-hidden="true">ق</span>
+            <span class="intro-huruf h4 arab" aria-hidden="true">ن</span>
+            <span class="intro-huruf h5 arab" aria-hidden="true">م</span>
+            <span class="intro-huruf h6 arab" aria-hidden="true">ح</span>
+            <img class="intro-logo" src="assets/vmakhraj_Logo.png" alt="Logo V-Makhraj">
+        </div>
+        <h1 class="intro-nama" aria-label="V-Makhraj"><span>V</span><span>-</span><span>M</span><span>a</span><span>k</span><span>h</span><span>r</span><span>a</span><span>j</span></h1>
+        <p class="intro-slogan">Belajar Makhraj, Dekat dengan Al-Quran</p>
+        <div class="intro-bar" aria-hidden="true"><i></i></div>
+        <button class="intro-langkau" id="intro-langkau">Langkau</button>
+    </div>
     <!-- Set ikon SVG (menggantikan emoji). Guna: <svg class="ik"><use href="#i-nama"/></svg> -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
         <symbol id="i-home" viewBox="0 0 24 24">
@@ -184,8 +206,7 @@
         </symbol>
         <symbol id="i-sun" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4" />
-            <path
-                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </symbol>
         <symbol id="i-moon" viewBox="0 0 24 24">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -200,34 +221,30 @@
     <div class="latar" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <header class="atas">
-        <button class="logo" data-view="home"><span class="logo-ikon"><img src="assets/vmakhraj_Logo.png"
-                    alt="Logo V-Makhraj" onload="this.parentElement.classList.add('ada')" onerror="this.remove()"><b
+        <button class="logo" data-view="home"><span class="logo-ikon"><img src="assets/vmakhraj_Logo.png" alt="Logo V-Makhraj"
+                    onload="this.parentElement.classList.add('ada')" onerror="this.remove()"><b
                     class="arab">م</b></span><span>V-Makhraj</span></button>
         <div class="atas-kanan">
-            <nav class="nav">
-                <button class="nav-btn" data-view="home"><svg class="ik" aria-hidden="true">
-                        <use href="#i-home" />
-                    </svg><em>Utama</em></button>
-                <button class="nav-btn" data-view="belajar"><svg class="ik" aria-hidden="true">
-                        <use href="#i-book" />
-                    </svg><em>Belajar</em></button>
-                <button class="nav-btn" data-view="model3d"><svg class="ik" aria-hidden="true">
-                        <use href="#i-cube" />
-                    </svg><em>Model 3D</em></button>
-                <button class="nav-btn" data-view="aktiviti"><svg class="ik" aria-hidden="true">
-                        <use href="#i-target" />
-                    </svg><em>Aktiviti</em></button>
-                <button class="nav-btn" data-view="skor"><svg class="ik" aria-hidden="true">
-                        <use href="#i-trophy" />
-                    </svg><em>Papan Skor</em></button>
-            </nav>
+        <nav class="nav">
+            <button class="nav-btn" data-view="home"><svg class="ik" aria-hidden="true">
+                    <use href="#i-home" />
+                </svg><em>Utama</em></button>
+            <button class="nav-btn" data-view="belajar"><svg class="ik" aria-hidden="true">
+                    <use href="#i-book" />
+                </svg><em>Belajar</em></button>
+            <button class="nav-btn" data-view="model3d"><svg class="ik" aria-hidden="true">
+                    <use href="#i-cube" />
+                </svg><em>Model 3D</em></button>
+            <button class="nav-btn" data-view="aktiviti"><svg class="ik" aria-hidden="true">
+                    <use href="#i-target" />
+                </svg><em>Aktiviti</em></button>
+            <button class="nav-btn" data-view="skor"><svg class="ik" aria-hidden="true">
+                    <use href="#i-trophy" />
+                </svg><em>Papan Skor</em></button>
+        </nav>
             <button class="tema-btn" id="btn-tema" aria-label="Tukar tema cerah atau gelap" title="Tukar tema">
-                <svg class="ik ik-matahari" aria-hidden="true">
-                    <use href="#i-sun" />
-                </svg>
-                <svg class="ik ik-bulan" aria-hidden="true">
-                    <use href="#i-moon" />
-                </svg>
+                <svg class="ik ik-matahari" aria-hidden="true"><use href="#i-sun" /></svg>
+                <svg class="ik ik-bulan" aria-hidden="true"><use href="#i-moon" /></svg>
             </button>
         </div>
     </header>
@@ -611,8 +628,7 @@
                 </div>
 
                 <div class="kad-soalan">
-                    <div class="ks-atas"><span id="s-no" class="ks-no"></span><span id="s-jenis"
-                            class="ks-jenis"></span></div>
+                    <div class="ks-atas"><span id="s-no" class="ks-no"></span><span id="s-jenis" class="ks-jenis"></span></div>
                     <h3 id="s-tanya" class="s-tanya"></h3>
                     <button id="s-besar" class="s-besar" title="Tekan untuk dengar"></button>
                     <div id="s-pilihan" class="s-pilihan"></div>
@@ -622,8 +638,7 @@
                         <button id="btn-bantu" class="btn-kaca kecil"><svg class="ik" aria-hidden="true">
                                 <use href="#i-bulb" />
                             </svg> Bantuan 50:50 (<b id="bantu-baki">2</b>)</button>
-                        <button id="btn-lagi" class="btn-utama" hidden>Cuba soalan serupa <svg class="ik"
-                                aria-hidden="true">
+                        <button id="btn-lagi" class="btn-utama" hidden>Cuba soalan serupa <svg class="ik" aria-hidden="true">
                                 <use href="#i-refresh" />
                             </svg></button>
                     </div>
@@ -643,6 +658,7 @@
     <script src="skor.js"></script>
     <script src="aktiviti.js"></script>
     <script src="animasi.js"></script>
+    <script src="intro.js"></script>
 </body>
 
 </html>

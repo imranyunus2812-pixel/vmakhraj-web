@@ -6,7 +6,7 @@
 // Guna sifat CSS `translate`/`scale` (bukan `transform`) supaya tidak mengganggu kesan hover atau kad yang berpusing.
 const Animasi = (() => {
     const kurang = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (kurang || !('IntersectionObserver' in window)) return { view() { } };
+    if (kurang || !('IntersectionObserver' in window)) return { view() { }, mula() { } };
 
     // Jenis animasi bagi setiap kumpulan elemen
     const JENIS = [
@@ -50,6 +50,7 @@ const Animasi = (() => {
     }
 
     const io = new IntersectionObserver(entri => {
+        if (document.documentElement.classList.contains('intro-aktif')) return; // tunggu animasi pembuka tamat
         const baru = entri.filter(e => e.isIntersecting).map(e => e.target)
             .sort((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return (ra.top - rb.top) || (ra.left - rb.left); });
         baru.forEach((el, i) => {
@@ -86,7 +87,7 @@ const Animasi = (() => {
     function ulang(akar) {
         akar.querySelectorAll('[data-anim]').forEach(el => {
             if (el.closest(ABAI) && !el.matches('.kad-soalan, .s-besar')) return;
-            el.classList.remove('nampak'); el.classList.add('muncul'); el.style.removeProperty('--tunda'); io.observe(el);
+            el.classList.remove('nampak'); el.classList.add('muncul'); el.style.removeProperty('--tunda'); io.unobserve(el); io.observe(el);
         });
     }
 
@@ -98,5 +99,9 @@ const Animasi = (() => {
         document.documentElement.classList.add('anim-sedia');
     });
 
-    return { view(v) { const el = document.getElementById('view-' + v); if (el && document.documentElement.classList.contains('anim-sedia')) ulang(el); } };
+    return {
+        view(v) { const el = document.getElementById('view-' + v); if (el && document.documentElement.classList.contains('anim-sedia')) ulang(el); },
+        // Dipanggil oleh intro.js selepas animasi pembuka: mainkan animasi masuk halaman semasa
+        mula() { const el = document.querySelector('.view.aktif'); if (el) ulang(el); }
+    };
 })();
