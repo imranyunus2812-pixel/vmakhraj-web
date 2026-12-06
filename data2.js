@@ -94,8 +94,12 @@ const SIFAT_TAHAP = [
 ];
 
 // ----- Huruf keliru -----
-// video: fail sendiri (cth. 'assets/video/keliru-1.mp4') ATAU pautan YouTube (cth. 'https://youtu.be/XXXXXXXXXXX').
-// Kosongkan ('') jika belum ada video. Boleh tambah poster: 'assets/video/keliru-1.jpg'.
+// video    : fail sendiri (cth. 'assets/video/keliru-1.mp4') ATAU pautan YouTube (cth. 'https://youtu.be/XXXXXXXXXXX').
+//            Kosongkan ('') jika belum ada video.
+// autoplay : true = video dimainkan sendiri apabila halaman Perbandingan dibuka (tanpa bunyi, ikut peraturan pelayar;
+//            pengguna boleh hidupkan bunyi pada pemain). false = pengguna tekan butang main.
+// loop     : true = video diulang tanpa henti (pilihan).
+// poster   : gambar sebelum video dimainkan (pilihan), cth. 'assets/video/keliru-1.jpg'.
 const KELIRU = [
     {
         tajuk: 'ث · س · ص', video: 'assets/video/keliru-1.mp4',
@@ -148,7 +152,7 @@ const KELIRU = [
         ]
     },
     {
-        tajuk: 'ض · ظ', video: 'assets/video/keliru-7.mp4',
+        tajuk: 'ض · ظ', video: 'assets/video/keliru-7.mp4', autoplay: true, loop: false,
         beza: 'ض keluar dari tepi lidah yang ditekan ke gigi geraham atas, manakala ظ keluar dari hujung lidah yang bertemu gigi seri atas. Kedua-duanya tebal.',
         item: [
             { h: 'ض', mk: 'lisan', tempat: 'Tepi lidah, di sebelah kiri atau kanan, ditekan ke gigi geraham atas.', sifat: ['Jahr', "Isti'la'", 'Itbaq', 'Rakhawah', 'Ismat', 'Istitolah'] },
@@ -173,11 +177,11 @@ const AYAT = [
 // Kepala dilukis menghadap ke kiri (lihat KEPALA_SVG). Jika kamu letak gambar sebenar di assets/kepala.png,
 // laraskan nombor ini supaya bulatan berada di tempat yang betul.
 const ZON_KEPALA = {
-    khaisyum:  { x: 36, y: 36, no: 1 },   // rongga hidung
+    khaisyum: { x: 36, y: 36, no: 1 },   // rongga hidung
     syafatain: { x: 21, y: 54, no: 2 },   // bibir
-    lisan:     { x: 41, y: 59, no: 3 },   // lidah
-    jauf:      { x: 56, y: 50, no: 4 },   // rongga mulut dan tekak
-    halq:      { x: 69, y: 75, no: 5 }    // kerongkong
+    lisan: { x: 41, y: 59, no: 3 },   // lidah
+    jauf: { x: 56, y: 50, no: 4 },   // rongga mulut dan tekak
+    halq: { x: 69, y: 75, no: 5 }    // kerongkong
 };
 // Lakaran keratan sisi kepala (viewBox 0 0 200 240). Setiap bahagian ada data-mk supaya boleh diserlahkan.
 const KEPALA_SVG = `
