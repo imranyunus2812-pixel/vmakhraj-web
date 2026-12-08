@@ -1,5 +1,5 @@
 // ===== PAPAN SKOR (disimpan pada peranti ini sahaja: localStorage) =====
-// Bergantung pada data.js, app.js dan aktiviti.js ($, $$, ik, M, DUNIA, bukaModal, tutupModal, papar, bunyi, urutMk)
+// Bergantung pada data.js, app.js dan aktiviti.js ($, $$, ik, M, bukaModal, tutupModal, papar, bunyi, urutMk)
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SKOR_KEY = 'makhraj_skor_v1';   // semua pemain dan mata mereka (kekal)
@@ -29,8 +29,8 @@ const Skor = {
 
     // ----- mata -----
     mata(p) {
-        const bintang = Object.values(p.kuiz || {}).reduce((a, b) => a + b, 0);
-        const m = { bintang, kuiz: Math.round(bintang / (DUNIA.length * 3) * 100), padanan: p.padanan || 0, susun: p.susun || 0, seret: p.seret || 0, cari: p.cari || 0 };
+        // Kuiz Makhraj: markah terbaik 0-100 (data lama kuiz pengembaraan, iaitu objek bintang, diabaikan)
+        const m = { kuiz: typeof p.kuiz === 'number' ? p.kuiz : 0, padanan: p.padanan || 0, susun: p.susun || 0, seret: p.seret || 0, cari: p.cari || 0 };
         m.jumlah = AKT_SKOR.reduce((a, x) => a + m[x.id], 0);
         m.dimain = AKT_SKOR.filter(x => m[x.id] > 0).length;
         return m;
@@ -41,18 +41,10 @@ const Skor = {
         mata = Math.max(0, Math.min(100, Math.round(mata)));
         const p = this.pemain();
         if (!p) return this.nota('Mod main sahaja: skor tidak disimpan.', 'sahaja');
-        const lama = p[akt] || 0, baru = mata > lama;
-        if (baru) p[akt] = mata;
+        const lama = typeof p[akt] === 'number' ? p[akt] : 0, baru = mata > lama;
+        p[akt] = baru ? mata : lama;
         p.dikemas = Date.now(); this.simpan();
         return this.nota(`<b>${mata}</b> / 100 mata${baru && lama > 0 ? ' · rekod baharu!' : ''} · terbaik kamu <b>${p[akt]}</b>`);
-    },
-    selesaiKuiz(dunia, bintang) {
-        const p = this.pemain();
-        if (!p) return this.nota('Mod main sahaja: skor tidak disimpan.', 'sahaja');
-        p.kuiz = p.kuiz || {}; p.kuiz[dunia] = Math.max(p.kuiz[dunia] || 0, bintang);
-        p.dikemas = Date.now(); this.simpan();
-        const m = this.mata(p);
-        return this.nota(`Mata Kuiz: <b>${m.kuiz}</b> / 100 (${m.bintang} / ${DUNIA.length * 3} bintang)`);
     },
     // Rekod jawapan betul atau salah bagi setiap makhraj (untuk "Prestasi saya")
     jawapan(mk, betul) {
@@ -94,7 +86,7 @@ const Skor = {
         const nama = String(mentah || '').replace(/\s+/g, ' ').trim().slice(0, 16);
         if (!nama) { const r = $('#sk-ralat'); if (r) r.textContent = 'Sila masukkan nama panggilan.'; return; }
         const id = nama.toLowerCase();
-        if (!this.data.pemain[id]) { this.data.pemain[id] = { nama, kuiz: {}, prestasi: {}, dikemas: Date.now() }; this.simpan(); }
+        if (!this.data.pemain[id]) { this.data.pemain[id] = { nama, kuiz: 0, prestasi: {}, dikemas: Date.now() }; this.simpan(); }
         bunyi('klik'); this.pilih(id);
     },
     pilih(id) {
@@ -158,12 +150,12 @@ const Skor = {
             <div class="sk-kiri">
               ${senarai.length ? `<ol class="sk-senarai">${baris}</ol>` : `<div class="c sk-kosong"><p>Belum ada skor. Cuba satu aktiviti dan nama kamu akan muncul di sini.</p><button class="btn-utama" data-view="aktiviti">Pergi ke Aktiviti</button></div>`}
               <details class="sk-cara"><summary>Bagaimana mata dikira?</summary>
-                <ul><li><b>Kuiz:</b> semua bintang dunia (15 bintang = 100 mata).</li>
+                <ul><li><b>Kuiz Makhraj:</b> 10 mata bagi setiap jawapan betul (10 soalan = 100 mata).</li>
                 <li><b>Padanan Kad:</b> semakin sedikit gerakan, semakin tinggi. Tahap lebih sukar memberi lebih banyak mata.</li>
                 <li><b>Susun Huruf:</b> 5 mata bagi setiap huruf yang betul (maksimum 100).</li>
                 <li><b>Seret Huruf:</b> semakin sedikit kesilapan, semakin tinggi.</li>
                 <li><b>Cari di Model 3D:</b> 3 mata jika betul pada cubaan pertama, 2 pada cubaan kedua, 1 pada cubaan ketiga (petunjuk tolak 1).</li></ul></details>
-              ${senarai.length ? `<button class="btn-teks" data-skor-semua>Padam semua skor </button>` : ''}
+              ${senarai.length ? `<button class="btn-teks" data-skor-semua>Padam semua skor (pemilik komputer)</button>` : ''}
             </div>
             <aside class="sk-kanan">${this.prestasiHtml()}</aside>
           </div>`;
@@ -183,8 +175,10 @@ const Skor = {
         const m = this.mata(p);
         const bar = urutMk.map(id => {
             const r = (p.prestasi || {})[id], mk = M(id), ada = r && r.j >= 3, pct = ada ? Math.round(r.b / r.j * 100) : 0;
-            return { id, mk, ada, pct, j: r ? r.j : 0, html: `<div class="sk-bar" style="--w:${mk.warna}"><span class="sk-bar-nama"><span class="arab">${mk.arab}</span>${mk.nama}</span>
-              <div class="sk-trek"><i style="width:${pct}%"></i></div><span class="sk-bar-nilai">${ada ? pct + '%' : 'data kurang'}</span></div>` };
+            return {
+                id, mk, ada, pct, j: r ? r.j : 0, html: `<div class="sk-bar" style="--w:${mk.warna}"><span class="sk-bar-nama"><span class="arab">${mk.arab}</span>${mk.nama}</span>
+              <div class="sk-trek"><i style="width:${pct}%"></i></div><span class="sk-bar-nilai">${ada ? pct + '%' : 'data kurang'}</span></div>`
+            };
         });
         const lemah = bar.filter(x => x.ada && x.pct < 80).sort((a, b) => a.pct - b.pct)[0];
         return `<div class="c sk-prestasi"><h3>Prestasi saya</h3>

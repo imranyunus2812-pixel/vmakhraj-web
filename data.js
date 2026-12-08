@@ -115,60 +115,34 @@ const HURUF_KUIZ = (() => {
     return senarai;
 })();
 
-// Dunia pengembaraan
-const DUNIA = [
+// ===== KUIZ MAKHRAJ (soalan mudah) =====
+// Soalan tetap. Soalan lain dijana sendiri daripada MAKHRAJ dan HURUF_KUIZ (lihat app.js, bahagian KUIZ).
+// Tambah atau ubah soalan di sini: tanya, betul, salah (3 pilihan), terang (penerangan selepas jawab).
+const SOALAN_MUDAH = [
     {
-        id: 'jauf', nama: 'Gua Jauf & Khaisyum', ringkas: 'Rongga mulut dan hidung', huruf: 'ا',
-        warna: '#7C5CE0', l1: '#1e1b4b', l2: '#7c3aed', tanah: '#3b2a6b', rumput: '#8b5cf6', bukit: '#2e1065'
+        tanya: 'Apakah maksud makhraj?',
+        betul: 'Tempat keluar bunyi huruf',
+        salah: ['Nama huruf', 'Baris huruf', 'Bentuk huruf'],
+        terang: 'Makhraj ialah tempat keluar bunyi sesuatu huruf.'
     },
     {
-        id: 'halq', nama: 'Hutan Al-Halq', ringkas: 'Rahsia di dalam tekak', huruf: 'ع',
-        warna: '#10A672', l1: '#0f766e', l2: '#a7f3d0', tanah: '#4a3220', rumput: '#22c55e', bukit: '#065f46'
+        tanya: 'Berapakah bilangan makhraj am?',
+        betul: '5',
+        salah: ['3', '4', '6'],
+        terang: 'Ada 5 makhraj am: Al-Jauf, Al-Halq, Al-Lisan, Asy-Syafatain dan Al-Khaisyum.'
     },
     {
-        id: 'syafatain', nama: 'Pantai Syafatain', ringkas: 'Misteri dua bibir', huruf: 'ب',
-        warna: '#D98E04', l1: '#0ea5e9', l2: '#bae6fd', tanah: '#d6b36a', rumput: '#f5d68a', bukit: '#0369a1'
+        tanya: 'Bunyi dengung (ghunnah) keluar dari mana?',
+        mk: 'khaisyum',
+        betul: 'Al-Khaisyum (Pangkal hidung)',
+        salah: ['Al-Halq (Tekak)', 'Al-Lisan (Lidah)', 'Asy-Syafatain (Dua bibir)'],
+        terang: 'Bunyi dengung keluar dari Al-Khaisyum, iaitu pangkal hidung.'
     },
     {
-        id: 'lisan', nama: 'Gunung Al-Lisan', ringkas: '10 tempat di lidah', huruf: 'ل',
-        warna: '#DB2777', l1: '#be185d', l2: '#fbcfe8', tanah: '#475569', rumput: '#e2e8f0', bukit: '#9d174d'
-    },
-    {
-        id: 'istana', nama: 'Istana Makhraj', ringkas: 'Cabaran terakhir!', ikon: 'trophy',
-        warna: '#E11D48', l1: '#7f1d1d', l2: '#fb923c', tanah: '#292524', rumput: '#f97316', bukit: '#450a0a'
-    }
-];
-
-// Soalan khas untuk Gua Jauf & Khaisyum
-const SOALAN_GUA = [
-    {
-        tanya: 'Huruf mad (ا و ي) keluar dari makhraj...', besar: 'ا', besarArab: true, huruf: 'ا',
-        betul: 'Al-Jauf', salah: ['Al-Halq', 'Asy-Syafatain', 'Al-Khaisyum'],
-        terang: 'Huruf mad keluar dari Al-Jauf, iaitu rongga mulut dan tekak.'
-    },
-    {
-        tanya: 'Al-Jauf bermaksud...', besar: 'الجوف', besarArab: true,
-        betul: 'Rongga mulut dan tekak', salah: ['Dua bibir', 'Pangkal hidung', 'Hujung lidah'],
-        terang: 'Al-Jauf ialah rongga mulut dan tekak.'
-    },
-    {
-        tanya: 'Bunyi dengung (ghunnah) keluar dari...', besar: 'الخيشوم', besarArab: true,
-        betul: 'Al-Khaisyum', salah: ['Al-Jauf', 'Al-Lisan', 'Al-Halq'],
-        terang: 'Ghunnah keluar dari Al-Khaisyum, iaitu pangkal hidung.'
-    },
-    {
-        tanya: 'Huruf manakah yang berdengung apabila bertasydid?', besar: 'الخيشوم', besarArab: true, arab: true,
-        betul: 'ن + م', salah: ['ب + ف', 'ل + ر', 'ع + ح'],
-        terang: 'Nun dan Mim bertasydid dibaca dengan dengung.'
-    },
-    {
-        tanya: 'Berapa harakat dengung (ghunnah) pada Nun dan Mim bertasydid?', besar: '٢', besarArab: true,
-        betul: '2 harakat', salah: ['1 harakat', '4 harakat', '6 harakat'],
-        terang: 'Ghunnah ditahan sekadar 2 harakat.'
-    },
-    {
-        tanya: 'Apakah ciri bunyi huruf mad?', besar: 'الجوف', besarArab: true,
-        betul: 'Keluar dari ruang kosong tanpa menyentuh bahagian mulut', salah: ['Dua bibir dirapatkan', 'Hujung lidah menyentuh gusi', 'Pangkal tekak ditutup'],
-        terang: 'Huruf mad keluar dari ruang kosong (Al-Jauf) dan tidak bersandar pada tempat tertentu.'
+        tanya: 'Makhraj manakah yang paling banyak huruf?',
+        mk: 'lisan',
+        betul: 'Al-Lisan (Lidah)',
+        salah: ['Al-Halq (Tekak)', 'Asy-Syafatain (Dua bibir)', 'Al-Jauf (Rongga mulut & tekak)'],
+        terang: 'Al-Lisan (lidah) mempunyai paling banyak huruf, iaitu 18 huruf.'
     }
 ];

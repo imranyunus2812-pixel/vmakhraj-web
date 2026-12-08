@@ -8286,3 +8286,108 @@ html.intro-aktif body {
         display: none;
     }
 }
+
+/* =====================================================================
+   VERSI 20: Kuiz Makhraj (soalan mudah, tanpa dunia pengembaraan)
+   ===================================================================== */
+.kz-mula,
+.kz-main {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.kz-kad {
+    text-align: center;
+    padding: 24px 20px;
+}
+
+.kz-senarai {
+    list-style: none;
+    margin: 0 auto 14px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    max-width: 380px;
+    text-align: left;
+}
+
+.kz-senarai li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.kz-senarai .ik {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--aksen);
+}
+
+.kz-terbaik {
+    margin: 0 0 12px;
+    font-weight: 700;
+    color: var(--samar);
+}
+
+.kz-terbaik:empty {
+    display: none;
+}
+
+.kz-atas {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kz-bar {
+    flex: 1;
+    height: 14px;
+    border-radius: 99px;
+    background: var(--kad-alt);
+    border: 2px solid var(--garis);
+    overflow: hidden;
+}
+
+.kz-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--aksen);
+    border-radius: 99px;
+    transition: width .4s ease;
+}
+
+.kz-markah {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.kz-markah .ik {
+    width: 20px;
+    height: 20px;
+    color: var(--kuning);
+}
+
+.kz-main .kad-soalan {
+    margin-top: 14px;
+}
+
+.kz-main .s-pilihan .pilihan:not(.arab) {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+@media (max-width: 520px) {
+    .kz-main .s-pilihan.teks {
+        grid-template-columns: 1fr;
+    }
+
+    .kz-main .s-pilihan.teks .pilihan {
+        min-height: 52px;
+    }
+}

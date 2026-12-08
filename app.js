@@ -74,10 +74,11 @@ function muatProfil() {
     try { return JSON.parse(localStorage.getItem('makhraj_profil') || 'null'); } catch (e) { return null; }
 }
 
-// ===== KEMAJUAN (localStorage) =====
+// ===== REKOD TERBAIK AKTIVITI (localStorage) =====
+// Sim.rekod digunakan oleh aktiviti.js (Padanan, Susun, Cari)
 function muatSim() {
-    try { return Object.assign({ buka: 1, bintang: {} }, JSON.parse(localStorage.getItem('makhraj_adv') || '{}')); }
-    catch (e) { return { buka: 1, bintang: {} }; }
+    try { return Object.assign({ rekod: {} }, JSON.parse(localStorage.getItem('makhraj_adv') || '{}')); }
+    catch (e) { return { rekod: {} }; }
 }
 let Sim = muatSim();
 function simpanSim() { try { localStorage.setItem('makhraj_adv', JSON.stringify(Sim)); } catch (e) { } }
@@ -133,7 +134,7 @@ function papar(view, opsyen = {}) {
         Nav.simpan(); Nav.akhir = performance.now();
         history.pushState({ v: view }, '', '#' + view);
     } else if (location.hash !== '#' + view) history.replaceState({ v: view }, '', '#' + view);
-    if (view !== 'game') G.tok++; // hentikan animasi game yang tertangguh
+    if (view !== 'game') G.tok++;
     $$('.view').forEach(v => v.classList.toggle('aktif', v.id === 'view-' + view));
     const dalamAktiviti = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari'].includes(view);
     const navAktif = dalamAktiviti ? 'aktiviti' : view === 'perbandingan' ? 'belajar' : view;
@@ -143,7 +144,7 @@ function papar(view, opsyen = {}) {
     if (view !== 'model3d') keluarPenuh3D();
     window.scrollTo({ top: 0, behavior: tukar ? 'smooth' : 'instant' });
     if (view === 'belajar') tutupDetail();
-    if (view === 'game') tunjukPeta();
+    if (view === 'game') tunjukMulaKuiz();
     if (view === 'home') kemasHome();
     if (typeof Aktiviti !== 'undefined') Aktiviti.papar(view);
     if (typeof Animasi !== 'undefined') Animasi.view(view); // main semula animasi masuk
@@ -153,12 +154,7 @@ document.addEventListener('click', e => {
     if (t) { bunyi('klik'); papar(t.dataset.view); }
 });
 
-function kemasHome() {
-    const jumlah = Object.values(Sim.bintang).reduce((a, b) => a + b, 0);
-    const sb = $('#stat-bintang'), sd = $('#stat-dunia'); // kotak statistik tiada di halaman Utama baharu
-    if (sb) sb.textContent = `${jumlah}/${DUNIA.length * 3}`;
-    if (sd) sd.textContent = `${Object.keys(Sim.bintang).length}/${DUNIA.length}`;
-}
+function kemasHome() { } // halaman Utama tiada statistik kuiz lagi
 
 // ===== TEMA (cerah / gelap) =====
 function setTema(t, animasi) {
@@ -405,288 +401,104 @@ function hantarKe3D(id) {
 // ===== PENJANA SOALAN =====
 const M = id => MAKHRAJ.find(m => m.id === id);
 const kunciT = t => t.huruf.join('');
-const hurufBoleh = t => { const f = t.huruf.filter(h => h !== 'ي' && h !== 'و'); return f.length ? f : t.huruf; };
 
-// Huruf ini keluar dari makhraj mana?
-function qHurufMakhraj(s) {
-    const betul = M(s.makhraj);
-    const lain = kocok(MAKHRAJ.filter(m => m.id !== betul.id && m.id !== 'khaisyum')).slice(0, 3);
+// ===== KUIZ MAKHRAJ (soalan mudah) =====
+// 10 soalan setiap kali main, dikocok. Jenis soalan:
+//  1. Huruf ini keluar dari mana?            (lihat huruf, pilih makhraj am)
+//  2. Pilih huruf yang keluar dari [makhraj]  (lihat makhraj, pilih huruf)
+//  3. Apakah maksud [nama makhraj]?           (pilih terjemahan)
+//  4. Soalan tetap dari SOALAN_MUDAH (data.js)
+const KZ_BIL = { huruf: 4, pilihHuruf: 2, maksud: 2, tetap: 2 }; // jumlah = 10 soalan
+const labelMk = m => `${m.nama} (${m.terjemah})`;
+const MK_HURUF = ['jauf', 'halq', 'lisan', 'syafatain']; // makhraj yang ada huruf biasa
+
+function kzHuruf(x) {
+    const betul = M(x.makhraj);
+    const lain = kocok(MK_HURUF.filter(id => id !== betul.id)).slice(0, 3).map(M);
     return {
-        tanya: 'Huruf ini keluar dari makhraj mana?', besar: s.huruf, besarArab: true, huruf: s.huruf, mk: betul.id,
-        pilihan: kocok([betul, ...lain]).map(m => ({ teks: m.nama, betul: m.id === betul.id })),
-        terang: `${s.huruf} (${NAMA_HURUF[s.huruf]}) keluar dari ${betul.nama} (${betul.terjemah}).`
+        jenis: 'Kenal makhraj', tanya: 'Huruf ini keluar dari mana?', besar: x.huruf, huruf: x.huruf, mk: betul.id,
+        pilihan: kocok([betul, ...lain]).map(m => ({ teks: labelMk(m), betul: m.id === betul.id })),
+        terang: `${x.huruf} (${NAMA_HURUF[x.huruf]}) keluar dari ${betul.nama}, iaitu ${betul.terjemah.toLowerCase()}.`
     };
 }
-// Pilih huruf yang keluar dari makhraj tertentu
-function qMakhrajHuruf(m) {
-    const dalam = HURUF_KUIZ.filter(h => h.makhraj === m.id);
-    const luar = kocok(HURUF_KUIZ.filter(h => h.makhraj !== m.id)).slice(0, 3);
-    const betul = rawak(dalam);
+function kzPilihHuruf(m, guna) {
+    const calon = HURUF_KUIZ.filter(h => h.makhraj === m.id && !guna.has(h.huruf));
+    const betul = rawak(calon.length ? calon : HURUF_KUIZ.filter(h => h.makhraj === m.id));
+    guna.add(betul.huruf);
+    const salah = kocok(HURUF_KUIZ.filter(h => h.makhraj !== m.id)).slice(0, 3);
     return {
-        tanya: `Pilih huruf yang keluar dari ${m.nama}`, besar: m.arab, besarArab: true, mk: m.id,
-        pilihan: kocok([betul, ...luar]).map(h => ({ teks: h.huruf, arab: true, betul: h === betul })),
-        terang: `${betul.huruf} (${NAMA_HURUF[betul.huruf]}) keluar dari ${m.nama} (${m.terjemah}).`
+        jenis: 'Pilih huruf', tanya: `Pilih huruf yang keluar dari ${labelMk(m)}`, besar: m.arab, mk: m.id,
+        pilihan: kocok([betul, ...salah]).map(h => ({ teks: h.huruf, arab: true, betul: h === betul })),
+        terang: `${betul.huruf} (${NAMA_HURUF[betul.huruf]}) keluar dari ${m.nama}, iaitu ${m.terjemah.toLowerCase()}.`
     };
 }
-// Huruf ini keluar dari bahagian mana?
-function qTempat(m, t) {
-    const h = rawak(hurufBoleh(t));
-    const betul = TEMPAT_PENDEK[kunciT(t)];
-    let lain = kocok(m.tempat.filter(x => x !== t).map(x => TEMPAT_PENDEK[kunciT(x)]).filter(Boolean)).slice(0, 3);
-    if (lain.length < 3) {
-        const tambah = kocok(Object.values(TEMPAT_PENDEK).filter(v => v !== betul && !lain.includes(v)));
-        while (lain.length < 3) lain.push(tambah.pop());
-    }
+function kzMaksud(m) {
+    const lain = kocok(MAKHRAJ.filter(x => x.id !== m.id)).slice(0, 3);
     return {
-        tanya: 'Di mana huruf ini keluar?', besar: h, besarArab: true, huruf: h, mk: m.id,
-        pilihan: kocok([betul, ...lain]).map(teks => ({ teks, betul: teks === betul })),
-        terang: `${h} (${NAMA_HURUF[h]}) keluar dari ${betul.toLowerCase()} (${m.nama}).`
+        jenis: 'Maksud makhraj', tanya: `Apakah maksud ${m.nama}?`, besar: m.arab, mk: m.id,
+        pilihan: kocok([m, ...lain]).map(x => ({ teks: x.terjemah, betul: x.id === m.id })),
+        terang: `${m.nama} (${m.arab}) bermaksud ${m.terjemah.toLowerCase()}.`
     };
 }
-// Pilih huruf dari bahagian tertentu
-function qTempatHuruf(m, t) {
-    const betulH = rawak(hurufBoleh(t));
-    const label = TEMPAT_PENDEK[kunciT(t)];
-    const salah = kocok(HURUF_KUIZ.filter(x => !t.huruf.includes(x.huruf))).slice(0, 3);
+function kzTetap(s) {
     return {
-        tanya: `Pilih huruf dari: ${label}`, besar: m.arab, besarArab: true, mk: m.id,
-        pilihan: kocok([{ huruf: betulH }, ...salah]).map(x => ({ teks: x.huruf, arab: true, betul: x.huruf === betulH })),
-        terang: `${betulH} (${NAMA_HURUF[betulH]}) keluar dari ${label.toLowerCase()} (${m.nama}).`
-    };
-}
-// Huruf dalam ayat (data AYAT dalam data2.js)
-function qAyat() {
-    const x = rawak(AYAT), betul = M(x.mk);
-    const lain = kocok(['jauf', 'halq', 'lisan', 'syafatain'].filter(id => id !== x.mk)).slice(0, 3).map(M);
-    return {
-        tanya: 'Huruf berwarna emas keluar dari makhraj mana?', mk: x.mk,
-        besarHtml: `<span class="ayat-teks">${x.sebelum}<mark>${x.mid}</mark>${x.selepas}</span><small>${x.rujuk}</small>`, huruf: x.huruf,
-        pilihan: kocok([betul, ...lain]).map(m => ({ teks: m.nama, betul: m.id === betul.id })),
-        terang: `${x.huruf} (${NAMA_HURUF[x.huruf]}) dalam ${x.rujuk} keluar dari ${betul.nama} (${betul.terjemah}).`
-    };
-}
-function statik(s) {
-    return {
-        tanya: s.tanya, besar: s.besar, besarArab: !!s.besarArab, huruf: s.huruf,
-        pilihan: kocok([s.betul, ...s.salah]).map(t => ({ teks: t, arab: !!s.arab, betul: t === s.betul })),
+        jenis: 'Fakta makhraj', tanya: s.tanya, mk: s.mk,
+        pilihan: kocok([s.betul, ...s.salah]).map(t => ({ teks: t, betul: t === s.betul })),
         terang: s.terang
     };
 }
-
-// Dengar dan pilih huruf (bunyi sahaja, huruf disembunyikan)
-function qDengar(mkId) {
-    const calon = HURUF_KUIZ.filter(x => !mkId || x.makhraj === mkId);
-    const betul = rawak(calon), m = M(betul.makhraj), t = m.tempat.find(x => x.huruf.includes(betul.huruf));
-    // pengganggu: utamakan huruf dari makhraj yang sama (lebih mencabar), kemudian huruf lain
-    const sama = kocok(HURUF_KUIZ.filter(x => x.makhraj === betul.makhraj && x.huruf !== betul.huruf));
-    const lain = kocok(HURUF_KUIZ.filter(x => x.makhraj !== betul.makhraj));
-    const salah = [...sama.slice(0, 2), ...lain].slice(0, 3);
-    return {
-        tanya: 'Dengar baik-baik. Huruf manakah yang disebut?', dengar: true, huruf: betul.huruf, mk: m.id,
-        pilihan: kocok([betul, ...salah]).map(x => ({ teks: x.huruf, arab: true, betul: x === betul })),
-        terang: `Itu bunyi ${betul.huruf} (${NAMA_HURUF[betul.huruf]}), keluar dari ${(TEMPAT_PENDEK[kunciT(t)] || m.terjemah).toLowerCase()} (${m.nama}).`
-    };
-}
-// Huruf keliru: kenal pasti huruf berdasarkan cara sebutannya
-function qKeliru(k) {
-    const it = rawak(k.item), m = M(it.mk);
-    let calon = k.item.map(x => x.h);
-    const tambah = kocok(HURUF_KUIZ.filter(x => x.makhraj === it.mk && !calon.includes(x.huruf))).map(x => x.huruf);
-    while (calon.length < 4 && tambah.length) calon.push(tambah.pop());
-    return {
-        tanya: 'Huruf keliru! Huruf manakah yang disebut begini?', besarHtml: `<span class="ks-petikan">${it.tempat}</span>`, mk: it.mk,
-        pilihan: kocok(calon).map(h => ({ teks: h, arab: true, betul: h === it.h })),
-        terang: `${it.h} (${NAMA_HURUF[it.h]}) dari ${m.nama}: ${it.tempat}`
-    };
-}
-// Label jenis soalan dan tahap kesukaran (soalan disusun dari mudah ke sukar)
-const JENIS = {
-    statik: ['Kefahaman', 1], makhraj: ['Kenal makhraj', 1], tempat: ['Tempat keluar', 2],
-    ayat: ['Huruf dalam ayat', 2], dengar: ['Dengar & pilih', 3], keliru: ['Huruf keliru', 3]
-};
-const tanda = (q, j) => Object.assign(q, { jenis: JENIS[j][0], tahap: JENIS[j][1], kod: j });
-const keliruUntuk = mk => KELIRU.filter(k => k.item.every(x => x.mk === mk));
-function binaSoalan(d) {
-    const huruf = h => HURUF_KUIZ.find(x => x.huruf === h);
-    let q;
-    if (d.id === 'jauf') {
-        q = kocok(SOALAN_GUA).map(x => tanda(statik(x), 'statik'));
-        q.forEach(x => { x.mk = /Khaisyum|dengung|ghunnah|Nun dan Mim/i.test(x.tanya + x.terang) ? 'khaisyum' : 'jauf'; });
-    } else if (d.id === 'halq') {
-        const m = M('halq'), t = kocok(m.tempat), [k1, k2] = kocok(keliruUntuk('halq'));
-        q = [tanda(qTempat(m, t[0]), 'tempat'), tanda(qTempat(m, t[1]), 'tempat'), tanda(qTempatHuruf(m, t[2]), 'tempat'),
-        tanda(qDengar('halq'), 'dengar'), tanda(qKeliru(k1), 'keliru'), tanda(qKeliru(k2), 'keliru')];
-    } else if (d.id === 'syafatain') {
-        const m = M('syafatain'), [a, b] = kocok(m.tempat);
-        q = [tanda(qHurufMakhraj(huruf('ف')), 'makhraj'), tanda(qMakhrajHuruf(m), 'makhraj'), tanda(qTempat(m, a), 'tempat'),
-        tanda(qTempat(m, b), 'tempat'), tanda(qTempatHuruf(m, rawak([a, b])), 'tempat'), tanda(qDengar('syafatain'), 'dengar')];
-    } else if (d.id === 'lisan') {
-        const m = M('lisan'), t = kocok(m.tempat), k = kocok(keliruUntuk('lisan'));
-        q = [tanda(qTempat(m, t[0]), 'tempat'), tanda(qTempat(m, t[1]), 'tempat'), tanda(qTempatHuruf(m, t[2]), 'tempat'),
-        tanda(qDengar('lisan'), 'dengar'), tanda(qKeliru(k[0]), 'keliru'), tanda(qKeliru(k[1]), 'keliru')];
-    } else { // Istana: campuran semua
-        const lisan = M('lisan');
-        q = [tanda(qHurufMakhraj(rawak(HURUF_KUIZ)), 'makhraj'), tanda(qMakhrajHuruf(M(rawak(['jauf', 'halq', 'lisan', 'syafatain']))), 'makhraj'),
-        tanda(qAyat(), 'ayat'), tanda(qTempatHuruf(lisan, rawak(lisan.tempat)), 'tempat'), tanda(qDengar(), 'dengar'), tanda(qKeliru(rawak(KELIRU)), 'keliru')];
-    }
-    // kocok, kemudian susun mengikut tahap (mudah dahulu)
-    return kocok(q).sort((a, b) => a.tahap - b.tahap);
+function binaKuiz() {
+    const guna = new Set();
+    const huruf = kocok(HURUF_KUIZ);
+    // huruf tidak berulang dalam satu kuiz
+    const q1 = huruf.slice(0, KZ_BIL.huruf).map(x => { guna.add(x.huruf); return kzHuruf(x); });
+    const q2 = kocok(MK_HURUF.filter(id => id !== 'jauf')).slice(0, KZ_BIL.pilihHuruf).map(id => kzPilihHuruf(M(id), guna));
+    const q3 = kocok(MAKHRAJ).slice(0, KZ_BIL.maksud).map(kzMaksud);
+    const q4 = kocok(SOALAN_MUDAH).slice(0, KZ_BIL.tetap).map(kzTetap);
+    return kocok([...q1, ...q2, ...q3, ...q4]);
 }
 
-// Ringkasan pembelajaran setiap dunia (dipaparkan sebelum bermain)
-const MK_DUNIA = { jauf: ['jauf', 'khaisyum'], halq: ['halq'], syafatain: ['syafatain'], lisan: ['lisan'], istana: ['jauf', 'halq', 'lisan', 'syafatain', 'khaisyum'] };
+const G = { tok: 0, soalan: [], n: 0, betul: 0, kunci: false, log: [] };
 
-// ===== GAME PENGEMBARAAN =====
-const SUSUNAN = ['start', 'ob', 'ob', 'cp', 'ob', 'ob', 'cp', 'ob', 'ob', 'finish'];
-const G = { tok: 0, d: null, idx: 0, soalan: [], cells: [], pos: 0, cp: 0, hati: 3, salah: 0, kunci: false, n: 0 };
-
-function tunggu(ms, fn) { const t = G.tok; setTimeout(() => { if (t === G.tok) fn(); }, ms); }
-
-// Lambang dunia: huruf Arab, atau ikon jika ada
-function lambang(d) { return d.ikon ? ik(d.ikon) : `<span class="arab">${d.huruf}</span>`; }
-
-function tunjukPeta() {
+// Halaman permulaan kuiz
+function tunjukMulaKuiz() {
     G.tok++;
-    $('#peta').hidden = false; $('#arena').hidden = true; $('#intro-dunia').hidden = true;
-    $('#denai').innerHTML = DUNIA.map((d, i) => {
-        const buka = i < Sim.buka, b = Sim.bintang[d.id] || 0;
-        return `<button class="nod ${buka ? '' : 'kunci'} ${i % 2 ? 'kanan' : 'kiri'}" data-i="${i}" ${buka ? '' : 'disabled'} style="--a:${d.warna}">
-      <span class="nod-bulat">${buka ? lambang(d) : ik('lock')}</span>
-      <span class="nod-teks"><b>${i + 1}. ${d.nama}</b><small>${d.ringkas}</small>
-      <span class="bintang-baris">${bintangSvg(b)}</span></span></button>`;
-    }).join('');
+    $('#kz-mula').hidden = false; $('#kz-main').hidden = true;
+    const p = typeof Skor !== 'undefined' ? Skor.pemain() : null, best = p ? p.kuiz : null;
+    $('#kz-terbaik').textContent = typeof best === 'number' && best > 0 ? `Markah terbaik kamu: ${best} / 100` : '';
 }
 
-// Ulang kaji ringkas sebelum masuk dunia
-function tunjukIntro(i) {
-    const d = DUNIA[i];
-    if (!$('#peta').hidden) { Nav.simpan(); history.pushState({ v: 'game' }, '', '#game'); }
+function mulaKuiz() {
     G.tok++;
-    $('#peta').hidden = true; $('#arena').hidden = true;
-    const el = $('#intro-dunia'); el.hidden = false; el.style.setProperty('--w', d.warna);
-    const ringkas = d.id === 'istana';
-    const kad = MK_DUNIA[d.id].map(id => {
-        const m = M(id);
-        const tempat = m.tempat.map(t => {
-            const hs = id === 'khaisyum' ? t.huruf.map(h => h + 'ّ') : t.huruf;
-            return `<div class="in-tempat">${ringkas ? '' : `<p>${TEMPAT_PENDEK[kunciT(t)] || t.info}</p>`}
-              <div class="in-huruf">${hs.map((h, j) => `<button class="in-h arab" data-h="${t.huruf[j]}" title="Dengar ${NAMA_HURUF[t.huruf[j]]}">${h}</button>`).join('')}</div></div>`;
-        }).join('');
-        return `<article class="in-mk" style="--w:${m.warna}">
-            <header><span class="arab">${m.arab}</span><div><b>${m.nama}</b><small>${m.terjemah}</small></div></header>
-            <div class="in-senarai ${ringkas ? 'ringkas' : ''}">${tempat}</div>
-            ${ringkas ? '' : `<p class="in-tip">${ik('bulb')} ${m.tip}</p>`}</article>`;
-    }).join('');
-    const jenis = [...new Set(binaSoalan(d).map(q => q.jenis))];
-    el.innerHTML = `
-      <div class="in-kepala">
-        <span class="nod-bulat" style="--a:${d.warna}">${lambang(d)}</span>
-        <div><small>Dunia ${i + 1} daripada ${DUNIA.length}</small><h2>${d.nama}</h2><p>${d.ringkas}</p></div>
-      </div>
-      <p class="in-arahan">${ik('book')} <span><b>Ulang kaji dahulu.</b> Tekan huruf untuk dengar sebutannya, kemudian mulakan pengembaraan.</span></p>
-      <div class="in-grid ${MK_DUNIA[d.id].length > 2 ? 'banyak' : ''}">${kad}</div>
-      <div class="in-misi">
-        <div><b>${ik('gem')} 6 halangan</b><small>Jawab betul untuk melompat</small></div>
-        <div><b>${ik('heart', 'isi')} 3 nyawa</b><small>Ada checkpoint jika terjatuh</small></div>
-        <div><b>${ik('bulb')} 2 bantuan 50:50</b><small>Buang dua jawapan salah</small></div>
-        <div><b>${ik('quiz')} Jenis soalan</b><small>${jenis.join(' · ')}</small></div>
-      </div>
-      <div class="in-butang"><button class="btn-utama" id="btn-mula-dunia">${ik('play', 'isi')} Mula pengembaraan</button></div>`;
-    el.onclick = e => {
-        const h = e.target.closest('.in-h'); if (h) { sebut(h.dataset.h); h.classList.add('lantun'); setTimeout(() => h.classList.remove('lantun'), 500); return; }
-        if (e.target.closest('#btn-mula-dunia')) { bunyi('klik'); mulaDunia(i); }
-    };
-    window.scrollTo({ top: 0, behavior: 'instant' });
-}
-
-function mulaDunia(i) {
-    const d = DUNIA[i];
-    // Dari peta terus ke arena = satu langkah baharu (Kembali akan bawa ke peta)
-    if (!$('#peta').hidden) { Nav.simpan(); history.pushState({ v: 'game' }, '', '#game'); }
-    G.tok++;
-    Object.assign(G, { d, idx: i, soalan: binaSoalan(d), pos: 0, cp: 0, hati: 3, salah: 0, kunci: false, bantu: 2, streak: 0, log: [] });
-    G.cells = []; let n = 0;
-    SUSUNAN.forEach(t => G.cells.push({ t, n: t === 'ob' ? n++ : -1 }));
-
-    $('#peta').hidden = true; $('#intro-dunia').hidden = true; $('#arena').hidden = false;
-    const p = $('#pentas');
-    ['l1', 'l2', 'tanah', 'rumput', 'bukit'].forEach(k => p.style.setProperty('--' + k, d[k]));
-    $('#hud-nama').textContent = d.nama;
-    $('#lorong').innerHTML = G.cells.map((c, k) => {
-        const ikon = c.t === 'ob' ? `<span style="color:${d.rumput}">${ik('gem')}</span>` : c.t === 'cp' ? ik('flag') : c.t === 'finish' ? ik('trophy') : '';
-        return `<div class="sel ${c.t}" data-k="${k}"><span class="ikon">${ikon}</span></div>`;
-    }).join('');
+    Object.assign(G, { soalan: binaKuiz(), n: 0, betul: 0, kunci: false, log: [] });
+    $('#kz-mula').hidden = true; $('#kz-main').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    $('#lorong').style.transition = 'none';
-    gerak(null);
-    setTimeout(() => { $('#lorong').style.transition = ''; }, 50);
-    kemasHud();
     tunjukSoalan();
 }
 
-function selEl(k) { return $(`.sel[data-k="${k}"]`); }
-function ulangAnim(el, kelas, ms) {
-    el.classList.remove('lompat', 'lari', 'langgar');
-    void el.offsetWidth;
-    el.classList.add(kelas);
-    setTimeout(() => el.classList.remove(kelas), ms);
-}
-// Gerakkan lorong supaya hero berada di sel G.pos
-function gerak(anim) {
-    const lor = $('#lorong'), hero = $('#hero');
-    const W = selEl(0).offsetWidth, heroX = hero.offsetLeft;
-    lor.style.transform = `translateX(${heroX - (G.pos * W + W / 2)}px)`;
-    if (anim === 'lompat') ulangAnim(hero, 'lompat', 900);
-    if (anim === 'lari') ulangAnim(hero, 'lari', 900);
-}
-function kemasHud() {
-    $('#hud-hati').innerHTML = ik('heart', 'isi').repeat(G.hati) + ik('heart', 'pudar').repeat(3 - G.hati);
-    const lepas = G.cells.slice(0, G.pos + 1).filter(c => c.t === 'ob').length;
-    $('#hud-halangan').innerHTML = `Halangan ${lepas}/6 · Checkpoint ${G.cp ? ik('check') : '–'}`;
-}
-
 function tunjukSoalan() {
-    const depan = G.cells[G.pos + 1];
-    if (!depan || depan.t !== 'ob') return;
-    G.n = depan.n; G.kunci = false; G.guna5050 = false;
-    const q = G.soalan[G.n];
-    $('#s-no').textContent = `Soalan ${G.n + 1} / ${G.soalan.length}`;
-    $('#s-jenis').textContent = q.jenis || '';
+    G.kunci = false;
+    const q = G.soalan[G.n], jum = G.soalan.length;
+    $('#s-no').textContent = `Soalan ${G.n + 1} / ${jum}`;
+    $('#s-jenis').textContent = q.jenis;
+    $('#kz-isi').style.width = (G.n / jum * 100) + '%';
+    $('#kz-betul').textContent = G.betul;
     $('#s-tanya').textContent = q.tanya;
     const b = $('#s-besar');
-    b.classList.remove('ayat', 'dengar', 'petikan', 'panjang', 'arab');
-    if (q.dengar) { b.innerHTML = `${ik('volume')}<small>Dengar</small>`; b.classList.add('dengar'); }
-    else if (q.besarHtml && q.besarHtml.includes('ks-petikan')) { b.innerHTML = q.besarHtml; b.classList.add('petikan'); }
-    else if (q.besarHtml) { b.innerHTML = q.besarHtml; b.classList.add('arab', 'ayat'); }
-    else { b.textContent = q.besar; b.classList.toggle('arab', !!q.besarArab); b.classList.toggle('panjang', q.besar.length > 2); }
-    b.title = q.huruf ? 'Tekan untuk dengar' : '';
-    b.onclick = () => { if (q.huruf) { sebut(q.huruf); b.classList.add('lantun'); setTimeout(() => b.classList.remove('lantun'), 500); } };
-    $('#s-maklum').textContent = q.dengar ? 'Tekan butang bunyi untuk dengar semula.' : 'Jawab dengan betul untuk melompat melepasi halangan!';
+    b.classList.remove('ayat', 'dengar', 'petikan', 'panjang');
+    if (q.besar) {
+        b.hidden = false; b.textContent = q.besar; b.classList.add('arab'); b.classList.toggle('panjang', q.besar.length > 2);
+        b.title = q.huruf ? 'Tekan untuk dengar' : '';
+        b.onclick = () => { if (q.huruf) { sebut(q.huruf); b.classList.add('lantun'); setTimeout(() => b.classList.remove('lantun'), 500); } };
+    } else b.hidden = true;
+    $('#s-maklum').textContent = q.huruf ? 'Tekan huruf untuk dengar sebutannya.' : '';
     $('#s-maklum').className = 's-maklum';
     $('#s-terang').hidden = true;
-    $('#btn-lagi').hidden = true;
-    kemasBantu();
+    $('#btn-seterus').hidden = true;
+    $('#s-pilihan').classList.toggle('teks', !q.pilihan[0].arab);
     $('#s-pilihan').innerHTML = q.pilihan.map((o, i) =>
         `<button class="pilihan ${o.arab ? 'arab' : ''}" data-i="${i}">${o.teks}</button>`).join('');
     if (q.huruf) sebut(q.huruf);
-}
-
-function kemasBantu() {
-    const bt = $('#btn-bantu'); if (!bt) return;
-    const q = G.soalan[G.n];
-    $('#bantu-baki').textContent = G.bantu;
-    bt.disabled = G.kunci || G.bantu <= 0 || G.guna5050 || !q || q.pilihan.length < 4;
-}
-// Bantuan 50:50: buang dua jawapan salah
-function bantu5050() {
-    const q = G.soalan[G.n];
-    if (G.kunci || G.bantu <= 0 || G.guna5050 || q.pilihan.length < 4) return;
-    G.bantu--; G.guna5050 = true; bunyi('klik');
-    const salah = kocok(q.pilihan.map((o, i) => o.betul ? -1 : i).filter(i => i >= 0)).slice(0, 2);
-    const btns = $$('#s-pilihan .pilihan');
-    salah.forEach(i => { btns[i].disabled = true; btns[i].classList.add('buang'); });
-    $('#s-maklum').textContent = 'Dua jawapan salah sudah dibuang. Pilih antara yang tinggal!';
-    kemasBantu();
 }
 
 function jawab(i) {
@@ -697,73 +509,37 @@ function jawab(i) {
     const betulIdx = q.pilihan.findIndex(o => o.betul);
     const betul = i === betulIdx;
     if (q.mk && typeof Skor !== 'undefined') Skor.jawapan(q.mk, betul);
-    G.log.push({ tanya: q.tanya, jenis: q.jenis, betul, terang: q.terang, jawapan: q.pilihan[betulIdx].teks, arab: q.pilihan[betulIdx].arab });
-    kemasBantu();
+    G.log.push({ tanya: q.tanya, betul, terang: q.terang });
     const maklum = $('#s-maklum');
     if (betul) {
-        G.streak++;
-        bunyi('betul'); btns[i].classList.add('betul');
-        maklum.innerHTML = `<b>${rawak(['Hebat!', 'Pandai!', 'Betul!', 'Mantap!', 'Syabas!'])}</b> ${q.terang}`;
+        G.betul++; $('#kz-betul').textContent = G.betul;
+        bunyi('betul'); btns[i].classList.add('betul'); confetti(10);
+        maklum.innerHTML = `<b>${rawak(['Hebat!', 'Pandai!', 'Betul!', 'Syabas!'])}</b> ${q.terang}`;
         maklum.className = 's-maklum ok';
-        confetti(10);
-        if (G.streak === 3 || G.streak === 5) toast(`${ik('star', 'isi')} ${G.streak} betul berturut-turut!`);
-        maju();
     } else {
-        G.streak = 0;
         bunyi('salah'); btns[i].classList.add('salah'); btns[betulIdx].classList.add('betul');
-        G.hati--; G.salah++; kemasHud();
-        ulangAnim($('#hero'), 'langgar', 600);
-        const sel = selEl(G.pos + 1); sel.classList.add('goyang');
-        setTimeout(() => sel.classList.remove('goyang'), 500);
-        maklum.textContent = 'Aduh, terlanggar halangan! Jom faham dahulu:';
+        maklum.textContent = 'Belum tepat. Tidak mengapa, jom ingat:';
         maklum.className = 's-maklum';
-        // Penerangan pembelajaran
         const jwp = q.pilihan[betulIdx];
         $('#s-terang').innerHTML = `<div class="ks-terang-jawab"><small>Jawapan betul</small><b class="${jwp.arab ? 'arab' : ''}">${jwp.teks}</b>
             ${q.huruf ? `<button class="btn-kaca kecil" id="s-dengar">${ik('volume')} Dengar</button>` : ''}</div>
           <p>${ik('bulb')} <span>${q.terang}</span></p>`;
         $('#s-terang').hidden = false;
         const dg = $('#s-dengar'); if (dg) dg.onclick = () => sebut(q.huruf);
-        if (G.hati <= 0) tunggu(2600, jatuh);
-        else $('#btn-lagi').hidden = false;
     }
+    const akhir = G.n + 1 >= G.soalan.length;
+    const bt = $('#btn-seterus'); bt.hidden = false;
+    bt.innerHTML = akhir ? `Lihat keputusan ${ik('trophy')}` : `Seterusnya ${ik('arrow-right')}`;
 }
 
-// Soalan serupa (jenis dan makhraj yang sama) untuk cuba lagi
-function lagi() {
-    const q = G.soalan[G.n];
-    let calon = [];
-    for (let k = 0; k < 4 && !calon.length; k++)
-        calon = binaSoalan(G.d).filter(x => x.kod === q.kod && x.tanya + x.terang !== q.tanya + q.terang && (!q.mk || x.mk === q.mk));
-    G.soalan[G.n] = calon[0] || binaSoalan(G.d)[G.n];
-    tunjukSoalan();
-}
-
-function maju() {
-    G.pos++;
-    gerak('lompat');
-    const sel = selEl(G.pos);
-    tunggu(450, () => sel.classList.add('lepas'));
-    tunggu(1000, () => { kemasHud(); langkahAuto(); });
-}
-function langkahAuto() {
-    const next = G.cells[G.pos + 1];
-    if (!next) return;
-    if (next.t === 'cp') {
-        G.pos++; gerak('lari');
-        tunggu(800, () => {
-            G.cp = G.pos; selEl(G.pos).classList.add('dicapai');
-            bunyi('cp'); toast(ik('flag') + ' Checkpoint dicapai!'); kemasHud();
-            tunggu(1100, tunjukSoalan);
-        });
-    } else if (next.t === 'finish') {
-        G.pos++; gerak('lari');
-        tunggu(900, menang);
-    } else tunjukSoalan();
+function seterusnya() {
+    bunyi('klik');
+    G.n++;
+    if (G.n >= G.soalan.length) tamatKuiz(); else tunjukSoalan();
 }
 
 function toast(teks) {
-    const t = $('#toast'); t.innerHTML = teks; t.hidden = false;
+    const t = $('#toast'); if (!t) return; t.innerHTML = teks; t.hidden = false;
     clearTimeout(toast.id); toast.id = setTimeout(() => t.hidden = true, 2200);
 }
 
@@ -775,60 +551,32 @@ function bukaModal(html, aksi = {}) {
 }
 function tutupModal() { $('#modal').hidden = true; }
 
-function jatuh() {
-    bunyi('kalah');
-    const ada = G.cp > 0;
-    bukaModal(`
-    <div class="besar-ikon">${ik('alert')}</div>
-    <h2>Kamu terjatuh!</h2>
-    <p>${ada ? 'Jangan risau, kamu kembali ke checkpoint terakhir.' : 'Kamu kembali ke permulaan. Cuba lagi!'}</p>
-    <div class="modal-butang"><button class="btn-utama" data-act="sambung">Teruskan</button>
-    <button class="btn-kaca" data-act="peta">${ik('map')} Ke peta</button></div>`, {
-        sambung() {
-            G.pos = G.cp; G.hati = 3;
-            $$('.sel').forEach(s => s.classList.remove('lepas'));
-            G.cells.forEach((c, k) => { if (k < G.pos && c.t === 'ob') selEl(k).classList.add('lepas'); });
-            gerak('lari'); kemasHud();
-            tunggu(900, tunjukSoalan);
-        },
-        peta() { papar('game'); }
-    });
-}
-
-function menang() {
-    const bintang = G.salah === 0 ? 3 : G.salah <= 2 ? 2 : 1;
-    const d = G.d;
-    Sim.bintang[d.id] = Math.max(Sim.bintang[d.id] || 0, bintang);
-    Sim.buka = Math.min(DUNIA.length, Math.max(Sim.buka, G.idx + 2));
-    simpanSim();
-    bunyi('menang'); confetti(45);
-    const akhir = G.idx === DUNIA.length - 1;
-    const skorNota = typeof Skor !== 'undefined' ? Skor.selesaiKuiz(d.id, bintang) : '';
-    const jum = G.log.length, betul = G.log.filter(x => x.betul).length;
-    const salahUnik = G.log.filter(x => !x.betul).filter((x, i, a) => a.findIndex(y => y.terang === x.terang) === i);
-    const rumusan = salahUnik.length
-        ? `<details class="rumusan" open><summary>${ik('book')} Perkara untuk diingat (${salahUnik.length})</summary>
-            <ul>${salahUnik.map(x => `<li><small>${x.jenis}</small><span>${x.terang}</span></li>`).join('')}</ul></details>`
-        : `<p class="rumusan-ok">${ik('check')} Semua soalan dijawab betul pada cubaan pertama. Hebat!</p>`;
+function tamatKuiz() {
+    const jum = G.soalan.length, betul = G.betul, markah = Math.round(betul / jum * 100);
+    const bintang = markah >= 90 ? 3 : markah >= 60 ? 2 : 1;
+    $('#kz-isi').style.width = '100%';
+    bunyi('menang'); if (markah >= 60) confetti(40);
+    const skorNota = typeof Skor !== 'undefined' ? Skor.selesai('kuiz', markah) : '';
+    const salah = G.log.filter(x => !x.betul);
+    const rumusan = salah.length
+        ? `<details class="rumusan" open><summary>${ik('book')} Perkara untuk diingat (${salah.length})</summary>
+            <ul>${salah.map(x => `<li><span>${x.terang}</span></li>`).join('')}</ul></details>`
+        : `<p class="rumusan-ok">${ik('check')} Semua soalan dijawab betul. Hebat!</p>`;
     bukaModal(`
     <div class="besar-ikon">${ik('trophy')}</div>
-    <h2>${akhir ? 'Pengembaraan Tamat!' : 'Syabas!'}</h2>
+    <h2>${markah >= 90 ? 'Cemerlang!' : markah >= 60 ? 'Syabas!' : 'Teruskan berlatih!'}</h2>
     <div class="bintang-besar">${bintangSvg(bintang)}</div>
-    <p>${akhir ? 'Tahniah! Kamu pakar makhraj huruf!' : `${d.nama} berjaya ditawan!`}</p>
-    <div class="rumusan-stat"><div><b>${betul}/${jum}</b><small>jawapan betul</small></div><div><b>${G.salah}</b><small>kesilapan</small></div><div><b>${2 - G.bantu}</b><small>bantuan diguna</small></div></div>
+    <div class="rumusan-stat"><div><b>${betul}/${jum}</b><small>jawapan betul</small></div><div><b>${markah}</b><small>markah</small></div></div>
     ${rumusan}
     ${skorNota}
     <div class="modal-butang">
-      ${akhir ? '' : `<button class="btn-utama" data-act="seterusnya">Dunia seterusnya ${ik('arrow-right')}</button>`}
-      <button class="btn-kaca" data-act="ulang">${ik('refresh')} Main semula</button>
-      <button class="btn-kaca" data-act="peta">${ik('map')} Ke peta</button>
+      <button class="btn-utama" data-act="ulang">${ik('refresh')} Main semula</button>
+      <button class="btn-kaca" data-act="keluar">${ik('arrow-left')} Ke Aktiviti</button>
     </div>`, {
-        seterusnya() { tunjukIntro(G.idx + 1); },
-        ulang() { mulaDunia(G.idx); },
-        peta() { papar('game'); }
+        ulang() { mulaKuiz(); },
+        keluar() { papar('aktiviti'); }
     });
 }
-
 // ===== MULA =====
 document.addEventListener('DOMContentLoaded', () => {
     bina_tema(); bina_belajar(); bina_3d(); bina_slaid();
@@ -837,22 +585,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const ukurAtas = () => document.documentElement.style.setProperty('--tinggi-atas', atas.offsetHeight + 'px');
     ukurAtas();
     if ('ResizeObserver' in window) new ResizeObserver(ukurAtas).observe(atas); else window.addEventListener('resize', ukurAtas);
-    $('#denai').addEventListener('click', e => {
-        const n = e.target.closest('.nod');
-        if (n && !n.disabled) { bunyi('klik'); tunjukIntro(+n.dataset.i); }
-    });
+    $('#btn-mula-kuiz').onclick = () => { bunyi('klik'); mulaKuiz(); };
     $('#s-pilihan').addEventListener('click', e => {
         const b = e.target.closest('.pilihan'); if (b) jawab(+b.dataset.i);
     });
-    $('#btn-lagi').onclick = () => { bunyi('klik'); lagi(); };
-    $('#btn-bantu').onclick = bantu5050;
-    $('#btn-peta').onclick = () => {
-        const t = Nav.sejarah[Nav.sejarah.length - 1];
-        if (t && t.view === 'game') { Nav.kembali(); return; }
-        bunyi('klik'); tunjukPeta();
-    };
-    $('#btn-reset').onclick = () => {
-        if (confirm('Padam semua kemajuan pengembaraan?')) { Sim = { buka: 1, bintang: {} }; simpanSim(); tunjukPeta(); }
+    $('#btn-seterus').onclick = seterusnya;
+    $('#btn-henti-kuiz').onclick = () => {
+        if (G.n === 0 && !G.kunci || confirm('Berhenti kuiz ini? Markah tidak akan disimpan.')) { bunyi('klik'); tunjukMulaKuiz(); }
     };
     $('#btn-kembali').onclick = () => Nav.kembali();
     document.addEventListener('keydown', e => { // Alt + ← juga kembali
