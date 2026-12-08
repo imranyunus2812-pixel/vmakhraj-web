@@ -153,8 +153,7 @@ function bina_sifat() {
       <div id="sifat-panel"></div>
       <h3 class="bel-kecil">Sifat tidak berlawanan <span class="bil">${SIFAT_TUNGGAL.length}</span></h3>
       <div class="sf-tunggal">${SIFAT_TUNGGAL.map(s => `<article class="sf-kad kecil">${kepala(s)}<p>${s.teks}</p><div class="sf-huruf">${hurufHtml(s.huruf)}</div>
-        ${s.ingat ? `<small class="sf-bil">Dihimpun: <span class="arab">${s.ingat}</span></small>` : ''}</article>`).join('')}</div>
-      <p class="bel-rujuk">Rujukan: Sabariah binti Othman (2011), <i>Masalah Penyebutan Huruf Al-Qur'an di Kalangan Saudara Baru: Satu Kajian Kes</i>, Disertasi Sarjana, Universiti Malaya (Bahagian 2.2 dan Jadual 2.1). Kandungan diringkaskan dan perlu disemak oleh ustaz.</p>`;
+        ${s.ingat ? `<small class="sf-bil">Dihimpun: <span class="arab">${s.ingat}</span></small>` : ''}</article>`).join('')}</div>`;
     const pilih = $('#sifat-pilih'), panel = $('#sifat-panel');
     const papar_ = i => {
         $$('.kl-chip', pilih).forEach((c, j) => c.classList.toggle('aktif', j === i));
