@@ -24,73 +24,72 @@ const TAKRIF = {
 };
 
 // ----- Sifat huruf -----
+// Sumber: Sabariah binti Othman (2011). Masalah Penyebutan Huruf Al-Qur'an di Kalangan Saudara Baru:
+// Satu Kajian Kes. Disertasi Sarjana Pengajian Bahasa Moden, Universiti Malaya. Bahagian 2.2 dan Jadual 2.1.
+// Teks diringkaskan untuk murid berumur 10 hingga 13 tahun.
 const SIFAT_INTRO = {
-    maksud: 'Sifat huruf ialah ciri khas pada sesuatu huruf. Dalam ilmu tajwid, ia menerangkan bagaimana nafas atau suara ditekan atau dilepaskan apabila huruf disebut: kuat atau lemah, nyaring atau senyap, tinggi atau rendah.',
-    lazimah: 'Ciri asal yang sentiasa ada pada huruf tersebut.',
-    aridhah: 'Ciri yang datang kemudian dan boleh berubah mengikut keadaan.',
-    jumlah: 'Ada 20 sifat huruf: 11 sifat yang berlawanan (berpasangan) dan 9 sifat tunggal.'
+    maksud: 'Sifat huruf ialah ciri yang menerangkan cara sesuatu huruf disebut: sama ada bunyinya melantun, berdesis, tertahan dan sebagainya. Ia ialah salah satu cabang ilmu tajwid.',
+    penting: 'Sifat huruf melengkapkan makhraj. Dengan mengenal sifat, kita dapat membezakan huruf yang sama makhrajnya, mengenal huruf yang kuat atau lemah, dan tahu huruf yang dibaca tebal atau nipis.',
+    hampir: 'Sifat huruf membantu kita menyebut dengan tepat huruf yang hampir sama bunyinya:',
+    pasangHampir: ['ت · ط', 'ض · د', 'ص · س', 'ز · ظ', 'ح · ه', 'ء · ع', 'ك · ق'],
+    jumlah: 'Ada 19 sifat utama: 10 sifat yang berlawanan (5 pasangan) dan 9 sifat yang tidak berlawanan.'
 };
 
+// Sifat berlawanan (berpasangan). huruf: senarai huruf yang mempunyai sifat itu.
 const SIFAT_PASANGAN = [
     {
-        id: 'jahr', tajuk: 'Jahr dan Hams', ringkas: 'Nafas tertahan atau terlepas ketika huruf disebut.',
+        id: 'majhur', tajuk: 'Majhur dan Mahmus', ringkas: 'Adakah pita suara di tekak bergetar ketika huruf disebut?',
         item: [
-            { nama: 'Jahr', makna: 'Nyata, terang', teks: 'Nafas tertahan semasa huruf disebut kerana tekanan yang kuat pada makhrajnya.', warna: '#0E9BB5', huruf: null },
-            { nama: 'Hams', makna: 'Senyap, tersembunyi', teks: 'Nafas terlepas semasa huruf disebut kerana huruf itu lemah dan tidak kuat berpegang pada makhrajnya.', warna: '#DB2777', huruf: 'فحثهشخصسكت' }
+            { nama: 'Majhur', arab: 'مَجْهُور', makna: 'Bergetar, nyaring', teks: 'Pita suara di tekak bergetar semasa huruf disebut. Udara yang digunakan kuat dan nafas tersekat.', warna: '#0E9BB5', huruf: 'بجدذرزضطظعغقلمنوي' },
+            { nama: 'Mahmus', arab: 'مَهْمُوس', makna: 'Tidak bergetar, senyap', teks: 'Pita suara tidak bergetar semasa huruf disebut. Tekanan udara lemah dan nafas tidak tersekat.', warna: '#DB2777', huruf: 'سكتفحثهشخص' }
         ],
-        ingat: 'فَحَثَّهُ شَخْصٌ سَكَتَ', nota: 'Ayat ini mengumpulkan 10 huruf hams. Huruf selain itu ialah jahr.'
+        ingat: 'سَكَتَ فَحَثَّهُ شَخْصٌ', nota: 'Kata ini mengumpulkan 10 huruf mahmus. Hamzah (ء) mempunyai sifat neutral, lihat sifat tidak berlawanan.'
     },
     {
-        id: 'syiddah', tajuk: 'Syiddah, Tawassut dan Rakhawah', ringkas: 'Suara tertahan, sederhana atau mengalir ketika huruf disebut.',
+        id: 'letupan', tajuk: 'Letupan dan Geseran', ringkas: 'Adakah udara dilepaskan sekali gus, atau bergesel keluar perlahan-lahan?',
         item: [
-            { nama: 'Syiddah', makna: 'Kuat', teks: 'Suara tertahan semasa huruf disebut kerana tekanan yang kuat pada makhrajnya.', warna: '#E11D48', huruf: 'ءجدقطبكت' },
-            { nama: 'Tawassut', makna: 'Sederhana', teks: 'Suara berada di antara syiddah dan rakhawah: tidak terlalu tertahan dan tidak terlalu terlepas.', warna: '#D98E04', huruf: 'لنعمر' },
-            { nama: 'Rakhawah', makna: 'Lembut', teks: 'Suara terlepas semasa huruf disebut kerana tekanan yang lemah pada makhrajnya.', warna: '#10A672', huruf: null }
+            { nama: 'Letupan', arab: 'شَدِيد', makna: 'Syadid, tertahan', teks: 'Dua bahagian mulut bertemu rapat, kemudian udara dilepaskan dengan kuat seperti dentuman. Suara tersekat semasa sebutan.', warna: '#E11D48', huruf: 'ءجدقطبكت' },
+            { nama: 'Geseran', arab: 'رِخْو', makna: 'Rikhw, mengalir', teks: 'Dua bahagian mulut bertemu tidak rapat. Udara melalui celah di antaranya dan bergesel sehingga terhasil bunyi desiran.', warna: '#10A672', huruf: 'هحغخشضزسصظذثف' }
         ],
-        ingat: 'أَجِدُ قَطٍ بَكَتْ  ·  لِنْ عُمَرْ', nota: 'Ayat pertama untuk 8 huruf syiddah, ayat kedua untuk 5 huruf tawassut. Selebihnya ialah rakhawah.'
+        ingat: 'أَجِدُ قَطٍ بَكَتْ', nota: 'Kata ini mengumpulkan 8 huruf letupan. 7 huruf lagi (ع و ي ر ن ل م) mempunyai sifat geluncur.'
     },
     {
-        id: 'istila', tajuk: "Isti'la' dan Istifal", ringkas: 'Pangkal lidah terangkat (tebal) atau direndahkan (nipis).',
+        id: 'menaik', tajuk: 'Menaik dan Menurun', ringkas: 'Adakah belakang lidah terangkat (bunyi tebal) atau mendatar (bunyi nipis)?',
         item: [
-            { nama: "Isti'la'", makna: 'Tinggi, terangkat', teks: 'Sebahagian besar pangkal lidah terangkat ke lelangit semasa huruf disebut, jadi bunyinya tebal.', warna: '#7C5CE0', huruf: 'خصضغطقظ' },
-            { nama: 'Istifal', makna: 'Rendah, menurun', teks: 'Lidah direndahkan dan mendatar. Huruf disebut nipis, sama ada berbaris atau sukun.', warna: '#0E9BB5', huruf: null }
+            { nama: 'Menaik', arab: 'اِسْتِعْلَاء', makna: "Isti'la', tebal", teks: 'Bahagian belakang lidah terangkat ke arah lelangit, manakala bahagian hadapannya mendatar.', warna: '#7C5CE0', huruf: 'خصضغطقظ' },
+            { nama: 'Menurun', arab: 'اِسْتِفَال', makna: 'Istifal, nipis', teks: 'Bahagian tengah dan pangkal lidah duduk mendatar di dasar mulut semasa huruf disebut.', warna: '#0E9BB5', huruf: null }
         ],
-        ingat: 'خُصَّ ضَغْطٍ قِظْ', nota: "Ayat ini mengumpulkan 7 huruf isti'la'. Huruf selain itu ialah istifal."
+        ingat: 'خُصَّ ضَغْطٍ قِظْ', nota: 'Kata ini mengumpulkan 7 huruf menaik. Huruf selain itu bersifat menurun.'
     },
     {
-        id: 'itbaq', tajuk: 'Itbaq dan Infitah', ringkas: 'Lidah melekap pada lelangit atau dijarakkan daripadanya.',
+        id: 'itbaq', tajuk: 'Itbaq dan Infitah', ringkas: 'Adakah lidah melengkung ke lelangit, atau terbuka?',
         item: [
-            { nama: 'Itbaq', makna: 'Menghimpit, melekap', teks: "Tepi lidah melekap ke lelangit sehingga suara terhimpit di antara keduanya. Bacaannya lebih kuat daripada isti'la'.", warna: '#DB2777', huruf: 'صضطظ' },
-            { nama: 'Infitah', makna: 'Renggang, terbuka', teks: 'Lidah berjauhan daripada lelangit, jadi suara keluar dengan lapang. Bunyinya ringan dan nipis.', warna: '#D98E04', huruf: null }
+            { nama: 'Itbaq', arab: 'إِطْبَاق', makna: 'Melengkung, menghimpit', teks: 'Belakang lidah terangkat ke lelangit, tengah lidah menurun dan hadapan lidah naik ke arah gusi. Khusus untuk 4 huruf sahaja.', warna: '#DB2777', huruf: 'صضطظ' },
+            { nama: 'Infitah', arab: 'اِنْفِتَاح', makna: 'Terbuka', teks: 'Lidah tidak melengkung seperti ketika menyebut huruf itbaq. Semua huruf selain huruf itbaq.', warna: '#D98E04', huruf: null }
         ],
-        ingat: null, nota: 'Hanya 4 huruf itbaq. Semua huruf lain ialah infitah.'
+        ingat: null, nota: 'Hanya 4 huruf itbaq. Semua huruf lain bersifat infitah.'
     },
     {
-        id: 'izlaq', tajuk: 'Izlaq dan Ismat', ringkas: 'Huruf yang mudah dan lancar disebut, atau yang kurang lancar.',
+        id: 'dhalaqah', tajuk: 'Dhalaqah dan Ismat', ringkas: 'Adakah huruf itu ringan atau berat untuk disebut?',
         item: [
-            { nama: 'Izlaq', makna: 'Lancar, tergelincir', teks: 'Huruf ringan dan disebut dengan senang serta lancar kerana suaranya keluar dari hujung lidah atau bibir.', warna: '#10A672', huruf: 'فرمنلب' },
-            { nama: 'Ismat', makna: 'Tertegah', teks: 'Huruf tertegah daripada keluar dengan segera. Sebutannya kurang lancar kerana makhrajnya jauh daripada hujung lidah atau bibir.', warna: '#7C5CE0', huruf: null }
+            { nama: 'Dhalaqah', arab: 'ذَلَاقَة', makna: 'Ringan, lancar', teks: 'Huruf yang paling ringan dan mudah disebut.', warna: '#10A672', huruf: 'فبمرنل' },
+            { nama: 'Ismat', arab: 'إِصْمَات', makna: 'Berat', teks: 'Huruf yang berat disebut. Perkataan Arab tidak dibina dengan huruf ismat sahaja; ia diselangi huruf dhalaqah yang ringan.', warna: '#7C5CE0', huruf: null }
         ],
-        ingat: 'فَرَّ مِنْ لُبِّ', nota: 'Ayat ini mengumpulkan 6 huruf izlaq. Huruf selain itu ialah ismat.'
+        ingat: 'مُرْ بِنَفْلٍ', nota: 'Kata ini mengumpulkan 6 huruf dhalaqah. Huruf selain itu bersifat ismat.'
     }
 ];
 
+// Sifat tidak berlawanan
 const SIFAT_TUNGGAL = [
-    { nama: 'Qalqalah', makna: 'Bergerak, bergetar', teks: 'Bunyi lantunan yang kuat pada makhraj kerana tekanan yang kuat, lalu dilepaskan dalam masa yang singkat. Ada tiga bahagian: sughra (sukun di tengah kalimah), kubra (sukun di hujung kalimah) dan akhbar (waqaf pada huruf bertasydid).', huruf: 'قطبجد' },
-    { nama: 'Sofir', makna: 'Bersiul, berdesir', teks: 'Huruf disebut dengan bunyi desiran yang kuat, seakan-akan bunyi siulan.', huruf: 'صسز' },
-    { nama: 'Tafasyi', makna: 'Berhamburan', teks: 'Angin tersebar di antara gigi hadapan dan lelangit keras semasa huruf disebut.', huruf: 'ش' },
-    { nama: 'Istitolah', makna: 'Memanjang', teks: 'Makhraj huruf memanjang di sepanjang tepi lidah sehingga sampai ke makhraj huruf lam.', huruf: 'ض' },
-    { nama: 'Inhiraf', makna: 'Melencong', teks: 'Lidah dilenturkan dan bunyinya melencong ke makhraj huruf yang berdekatan dengannya.', huruf: 'لر' },
-    { nama: 'Takrir', makna: 'Getaran, berulang', teks: 'Hujung lidah bergetar semasa huruf disebut. Cukup satu getaran sahaja dan hujung lidah tidak dibiarkan bergetar berlebihan.', huruf: 'ر' },
-    { nama: 'Lin', makna: 'Lembut', teks: 'Suara mengalun lembut apabila huruf itu sukun dan huruf sebelumnya berbaris fathah.', huruf: 'وي' },
-    { nama: 'Ghunnah', makna: 'Dengung', teks: 'Suara sengau yang keluar dari pangkal hidung, terutama apabila huruf berbaris dan bertasydid.', huruf: 'نم' },
-    { nama: "Khafa'", makna: 'Tersembunyi', teks: 'Suara huruf kelihatan tersembunyi semasa disebut. Ia boleh dijelaskan dengan menyebut baris huruf itu sendiri.', huruf: 'ه' }
-];
-
-const SIFAT_TAHAP = [
-    { nama: 'Sifat kuat', warna: '#E11D48', isi: ['Jahr', 'Syiddah', "Isti'la'", 'Itbaq', 'Qalqalah', 'Sofir', 'Tafasyi', 'Istitolah', 'Inhiraf', 'Takrir', 'Ghunnah'] },
-    { nama: 'Sifat lemah', warna: '#0E9BB5', isi: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Lin', "Khafa'"] },
-    { nama: 'Sifat pertengahan', warna: '#D98E04', isi: ['Tawassut', 'Izlaq', 'Ismat'] }
+    { nama: 'Neutral', arab: 'مُحَايِد', makna: 'Muhayid', teks: 'Khusus untuk hamzah. Dua pita suara bertemu rapat dan menyekat udara, kemudian melepaskannya dengan kuat seperti letupan.', huruf: 'ء' },
+    { nama: 'Geluncur', arab: 'مُتَوَسِّط', makna: 'Mutawassit', teks: 'Udara dilepaskan perlahan tanpa bunyi desiran, atau keluar semula beberapa kali (ر), atau keluar di kawasan lain (ل م ن).', huruf: 'عويرنلم' },
+    { nama: 'Lantunan', arab: 'قَلْقَلَة', makna: 'Qalqalah', teks: 'Apabila huruf ini bersukun (baris mati), bunyinya melantun seperti ada baris yang ringan selepasnya.', huruf: 'قطبجد', ingat: 'قُطْبُ جَدٍّ' },
+    { nama: 'Desis', arab: 'صَفِير', makna: 'Safir', teks: 'Udara keluar dengan laju melalui laluan yang sempit, sehingga berbunyi seperti siulan burung.', huruf: 'شزسص' },
+    { nama: 'Sengauan', arab: 'غُنَّة', makna: 'Ghunnah', teks: 'Udara keluar melalui rongga hidung semasa huruf disebut, iaitu bunyi dengung.', huruf: 'نم' },
+    { nama: 'Afrikat', arab: 'تَعْطِيش', makna: "Ta'tisy", teks: 'Cantuman letupan dan geseran: sebutan bermula dengan letupan dan berakhir dengan geseran.', huruf: 'ج' },
+    { nama: 'Berhamburan', arab: 'تَفَشِّي', makna: 'Tafasysyi', teks: 'Lidah melebar dan terangkat ke arah lelangit, lalu udara terpancar luas dan berbunyi desis.', huruf: 'ش' },
+    { nama: 'Berulang', arab: 'تِكْرَار', makna: 'Takrir', teks: 'Hujung lidah bergetar dan memukul gusi berulang kali semasa huruf disebut.', huruf: 'ر' },
+    { nama: 'Melencung', arab: 'اِنْحِرَاف', makna: 'Inhiraf', teks: 'Udara terhalang di permukaan lidah, lalu keluar melencung melalui tepi lidah.', huruf: 'ل' }
 ];
 
 // ----- Huruf keliru -----

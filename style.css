@@ -8391,3 +8391,32 @@ html.intro-aktif body {
         min-height: 52px;
     }
 }
+
+/* =====================================================================
+   VERSI 21: Sifat huruf (diolah daripada disertasi UM, 19 sifat)
+   ===================================================================== */
+.sf-kad header .sf-arab {
+    font-size: 1.15rem;
+    color: var(--samar);
+    line-height: 1.2;
+}
+
+.sf-hampir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.sf-hampir .tag {
+    font-size: 1.15rem;
+    padding: 2px 10px;
+}
+
+.sf-bil .arab {
+    font-size: 1.1rem;
+}
+
+#sifat .bel-rujuk {
+    margin-top: 18px;
+}

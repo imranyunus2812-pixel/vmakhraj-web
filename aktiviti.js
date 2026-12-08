@@ -138,20 +138,23 @@ const Perbandingan = {
 // ================= BELAJAR: SIFAT HURUF =================
 function bina_sifat() {
     const el = $('#sifat-isi'); if (!el) return;
+    const HURUF_SIFAT = SEMUA_HURUF.filter(h => h !== 'ا'); // 28 huruf (alif tiada sifat sendiri)
+    const kepala = it => `<header><b>${it.nama}</b>${it.arab ? `<span class="sf-arab arab">${it.arab}</span>` : ''}<small>${it.makna}</small></header>`;
     el.innerHTML = `
       <div class="tk-grid">
         <article class="tk-kad"><span class="tk-no">1</span><h3>Maksud sifat huruf</h3><p>${SIFAT_INTRO.maksud}</p></article>
-        <article class="tk-kad"><span class="tk-no">2</span><h3>Sifat lazimah</h3><p>${SIFAT_INTRO.lazimah}</p></article>
-        <article class="tk-kad"><span class="tk-no">3</span><h3>Sifat 'aridhah</h3><p>${SIFAT_INTRO.aridhah}</p></article>
+        <article class="tk-kad"><span class="tk-no">2</span><h3>Kepentingan sifat huruf</h3><p>${SIFAT_INTRO.penting}</p></article>
+        <article class="tk-kad"><span class="tk-no">3</span><h3>Huruf yang hampir sama</h3><p>${SIFAT_INTRO.hampir}</p>
+          <div class="sf-hampir">${SIFAT_INTRO.pasangHampir.map(x => `<span class="tag arab">${x}</span>`).join('')}</div></article>
       </div>
       <p class="bel-nota">${ik('bulb')} <span>${SIFAT_INTRO.jumlah}</span></p>
-      <h3 class="bel-kecil">Sifat berlawanan <span class="bil">11</span></h3>
+      <h3 class="bel-kecil">Sifat berlawanan <span class="bil">${SIFAT_PASANGAN.length * 2}</span></h3>
       <div class="kl-pilih" id="sifat-pilih">${SIFAT_PASANGAN.map((g, i) => `<button class="kl-chip" data-i="${i}">${g.tajuk}</button>`).join('')}</div>
       <div id="sifat-panel"></div>
-      <h3 class="bel-kecil">Sifat tunggal <span class="bil">9</span></h3>
-      <div class="sf-tunggal">${SIFAT_TUNGGAL.map(s => `<article class="sf-kad kecil"><header><b>${s.nama}</b><small>${s.makna}</small></header><p>${s.teks}</p><div class="sf-huruf">${hurufHtml(s.huruf)}</div></article>`).join('')}</div>
-      <h3 class="bel-kecil">Tahap sifat</h3>
-      <div class="sf-tahap">${SIFAT_TAHAP.map(t => `<article class="sf-kad kecil" style="--w:${t.warna}"><header><b>${t.nama}</b></header><div class="kl-sifat">${t.isi.map(x => `<span class="tag">${x}</span>`).join('')}</div></article>`).join('')}</div>`;
+      <h3 class="bel-kecil">Sifat tidak berlawanan <span class="bil">${SIFAT_TUNGGAL.length}</span></h3>
+      <div class="sf-tunggal">${SIFAT_TUNGGAL.map(s => `<article class="sf-kad kecil">${kepala(s)}<p>${s.teks}</p><div class="sf-huruf">${hurufHtml(s.huruf)}</div>
+        ${s.ingat ? `<small class="sf-bil">Dihimpun: <span class="arab">${s.ingat}</span></small>` : ''}</article>`).join('')}</div>
+      <p class="bel-rujuk">Rujukan: Sabariah binti Othman (2011), <i>Masalah Penyebutan Huruf Al-Qur'an di Kalangan Saudara Baru: Satu Kajian Kes</i>, Disertasi Sarjana, Universiti Malaya (Bahagian 2.2 dan Jadual 2.1). Kandungan diringkaskan dan perlu disemak oleh ustaz.</p>`;
     const pilih = $('#sifat-pilih'), panel = $('#sifat-panel');
     const papar_ = i => {
         $$('.kl-chip', pilih).forEach((c, j) => c.classList.toggle('aktif', j === i));
@@ -159,8 +162,8 @@ function bina_sifat() {
         const dipakai = g.item.flatMap(x => x.huruf ? [...x.huruf] : []);
         panel.innerHTML = `<p class="bel-teks">${g.ringkas}</p>
           <div class="sf-lajur sf-${g.item.length}">${g.item.map(it => {
-            const hs = it.huruf ? [...it.huruf] : SEMUA_HURUF.filter(h => !dipakai.includes(h));
-            return `<article class="sf-kad" style="--w:${it.warna}"><header><b>${it.nama}</b><small>${it.makna}</small></header>
+            const hs = it.huruf ? [...it.huruf] : HURUF_SIFAT.filter(h => !dipakai.includes(h));
+            return `<article class="sf-kad" style="--w:${it.warna}">${kepala(it)}
               <p>${it.teks}</p><div class="sf-huruf">${hurufHtml(hs)}</div>
               <small class="sf-bil">${hs.length} huruf${it.huruf ? '' : ' (selebihnya)'}</small></article>`;
         }).join('')}</div>
