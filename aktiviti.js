@@ -114,15 +114,15 @@ const Perbandingan = {
           <div class="pb-video">${this.videoHtml(k)}</div>
           <div class="kl-beza">${ik('bulb')}<p><b>Beza utama:</b> ${k.beza}</p></div>
           <div class="kl-lajur kl-${k.item.length} pb-kad">${k.item.map(it => {
-            const m = M(it.mk);
-            return `<article class="kl-kad ${it.h === this.sorot ? 'pb-sorot' : ''}" style="--w:${m.warna}">
+              const m = M(it.mk);
+              return `<article class="kl-kad ${it.h === this.sorot ? 'pb-sorot' : ''}" style="--w:${m.warna}">
                 <header><span class="kl-huruf arab">${it.h}</span>
                   <div><b>${NAMA_HURUF[it.h]}</b><small>${m.nama}</small></div>
                   <button class="ikon-btn" data-h="${it.h}" aria-label="Dengar ${NAMA_HURUF[it.h]}">${ik('volume')}</button></header>
                 <p class="kl-tempat">${it.tempat}</p>
                 <div class="kl-sifat">${it.sifat.map(s => `<span class="tag">${s}</span>`).join('')}</div>
               </article>`;
-        }).join('')}</div>`;
+          }).join('')}</div>`;
         const v = $('video', root);
         if (v) {
             v.addEventListener('error', () => { v.hidden = true; $('.pb-ralat', root).hidden = false; }, true);
@@ -675,8 +675,149 @@ window.addEventListener('message', e => {
 });
 
 // ================= PENGURUS PAPARAN =================
+// ================= CARI HURUF TERSEMBUNYI =================
+// 6 gambar (data-sembunyi.js). Setiap gambar menyorok 10 huruf yang warnanya menyatu dengan gambar.
+// Apabila huruf dijumpai, murid perlu memilih makhraj huruf itu. Huruf dan kedudukan dikocok setiap kali main.
+const Sembunyi = {
+    BIL: 10, JARAK: 115,
+    masuk() { this.pilihGambar(); },
+    henti() { clearInterval(this.tim); this.tim = null; },
+    // ----- skrin pilih gambar -----
+    pilihGambar() {
+        this.henti();
+        const r = Sim.rekod || {};
+        const root = $('#view-sembunyi');
+        root.innerHTML = tajukAkt('Cari Huruf Tersembunyi', `Setiap gambar menyorok ${this.BIL} huruf. Cari semuanya, kemudian pilih makhraj setiap huruf.`) + `
+          <div class="sb-pilih">${GAMBAR_SEMBUNYI.map(g => {
+            const m = r['sembunyi' + g.id], b = m === undefined ? 0 : this.bintang(m);
+            return `<button class="sb-kad" data-g="${g.id}"><img src="${g.gambar}" alt="${g.nama}" loading="lazy">
+              <span class="sb-kad-teks"><b>${g.nama}</b><span class="bintang-baris">${bintangSvg(b)}</span></span></button>`;
+        }).join('')}</div>
+          <div class="baris-tengah"><button class="btn-utama" id="sb-rawak">${ik('play', 'isi')} Gambar rawak</button></div>`;
+        root.onclick = e => {
+            const k = e.target.closest('.sb-kad'); if (k) { bunyi('klik'); this.mula(+k.dataset.g); return; }
+            if (e.target.closest('#sb-rawak')) { bunyi('klik'); this.mula(rawak(GAMBAR_SEMBUNYI).id); }
+        };
+    },
+    bintang(m) { return m >= 85 ? 3 : m >= 60 ? 2 : 1; },
+    // 10 huruf berbeza: sekurang-kurangnya 3 Al-Halq, 3 Al-Lisan dan 2 Asy-Syafatain, selebihnya rawak
+    pilihHuruf() {
+        const ambil = (mk, n) => kocok(HURUF_KUIZ.filter(x => x.makhraj === mk)).slice(0, n);
+        const asas = [...ambil('halq', 3), ...ambil('lisan', 3), ...ambil('syafatain', 2)];
+        const baki = kocok(HURUF_KUIZ.filter(x => !asas.includes(x))).slice(0, this.BIL - asas.length);
+        return kocok([...asas, ...baki]);
+    },
+    // titik rawak yang tidak terlalu rapat antara satu sama lain
+    pilihTitik(g) {
+        const pilih = [];
+        for (const t of kocok(g.titik)) {
+            if (pilih.every(p => Math.hypot(p[0] - t[0], p[1] - t[1]) >= this.JARAK)) pilih.push(t);
+            if (pilih.length === this.BIL) break;
+        }
+        return pilih;
+    },
+    // ----- permainan -----
+    mula(id) {
+        this.henti();
+        const g = GAMBAR_SEMBUNYI.find(x => x.id === id);
+        const titik = this.pilihTitik(g);
+        this.g = g;
+        this.huruf = this.pilihHuruf().map((x, i) => ({ h: x.huruf, mk: x.makhraj, jumpa: false, jawab: null, t: titik[i] }));
+        Object.assign(this, { jumpa: 0, silap: 0, petunjuk: 0, saat: 0, semasa: null });
+        const zum = window.innerWidth < 700;
+        const root = $('#view-sembunyi');
+        root.innerHTML = tajukAkt(g.nama, `Cari ${this.BIL} huruf yang disorok dalam gambar. Tekan huruf yang kamu jumpa, kemudian pilih makhrajnya.`) + `
+          <div class="akt-bar"><div class="akt-stat"><span>Jumpa <b id="sb-jumpa">0/${this.BIL}</b></span><span>Masa <b id="sb-masa">0:00</b></span><span>Silap <b id="sb-silap">0</b></span></div>
+            <button class="btn-kaca kecil" id="sb-zum">${zum ? 'Zum keluar' : 'Zum masuk'}</button></div>
+          <div class="sb-slot" id="sb-slot">${'<i></i>'.repeat(this.BIL)}</div>
+          <div class="sb-gambar ${zum ? 'zum' : ''}" id="sb-gambar"><svg viewBox="0 0 1152 864" role="img" aria-label="${g.nama}: gambar dengan huruf tersembunyi">
+            <image href="${g.gambar}" width="1152" height="864"/>
+            <g id="sb-huruf">${this.huruf.map((x, i) => {
+                const [tx, ty, warna] = x.t, putar = Math.round(Math.random() * 80 - 40), saiz = 34 + Math.round(Math.random() * 10);
+                return `<g class="sb-h" data-i="${i}" transform="translate(${tx} ${ty}) rotate(${putar})">
+                  <circle r="30" class="sb-kena"/><text class="arab" font-size="${saiz}" fill="${warna}" text-anchor="middle" dominant-baseline="central">${x.h}</text></g>`;
+            }).join('')}</g></svg></div>
+          <div class="sb-soal c" id="sb-soal" hidden></div>
+          <p class="akt-mesej" id="sb-mesej">Huruf disorok di dinding, pokok, tanah dan barang-barang. Teliti betul-betul!</p>
+          <div class="ks-butang"><button class="btn-kaca kecil" id="sb-bantu">${ik('bulb')} Petunjuk</button>
+            <button class="btn-kaca kecil" id="sb-tukar">${ik('image')} Tukar gambar</button></div>`;
+        root.onclick = e => {
+            const h = e.target.closest('.sb-h'); if (h) { this.tekan(+h.dataset.i); return; }
+            const p = e.target.closest('.sb-pilihan'); if (p) { this.jawab(p.dataset.mk); return; }
+            if (e.target.closest('#sb-bantu')) { this.bantu(); return; }
+            if (e.target.closest('#sb-zum')) { const z = $('#sb-gambar').classList.toggle('zum'); e.target.closest('#sb-zum').textContent = z ? 'Zum keluar' : 'Zum masuk'; return; }
+            if (e.target.closest('#sb-tukar')) { bunyi('klik'); this.pilihGambar(); }
+        };
+        this.tim = setInterval(() => { this.saat++; const m = $('#sb-masa'); if (m) m.textContent = this.masa(); }, 1000);
+    },
+    masa() { return `${Math.floor(this.saat / 60)}:${String(this.saat % 60).padStart(2, '0')}`; },
+    tekan(i) {
+        const x = this.huruf[i];
+        if (x.jumpa || this.semasa !== null) return;
+        x.jumpa = true; this.jumpa++; this.semasa = i;
+        bunyi('betul'); sebut(x.h);
+        const g = $(`#sb-huruf .sb-h[data-i="${i}"]`); g.classList.remove('kilat'); g.classList.add('jumpa');
+        $('#sb-jumpa').textContent = `${this.jumpa}/${this.BIL}`;
+        const soal = $('#sb-soal');
+        soal.innerHTML = `<div class="sb-soal-atas"><span class="sb-soal-h arab">${x.h}</span>
+            <div><small>Kamu jumpa huruf ${NAMA_HURUF[x.h]}!</small><b>Huruf ini keluar dari mana?</b></div></div>
+          <div class="s-pilihan teks">${['jauf', 'halq', 'lisan', 'syafatain'].map(id => `<button class="pilihan sb-pilihan" data-mk="${id}">${M(id).nama} (${M(id).terjemah})</button>`).join('')}</div>`;
+        soal.hidden = false;
+        $('#sb-mesej').textContent = 'Pilih makhraj untuk huruf ini.'; $('#sb-mesej').className = 'akt-mesej';
+        soal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+    jawab(mk) {
+        if (this.semasa === null) return;
+        const i = this.semasa, x = this.huruf[i], betul = mk === x.mk, m = M(x.mk);
+        this.semasa = null; x.jawab = betul;
+        if (typeof Skor !== 'undefined') Skor.jawapan(x.mk, betul);
+        const g = $(`#sb-huruf .sb-h[data-i="${i}"]`);
+        g.classList.add(betul ? 'betul' : 'salah');
+        g.querySelector('text').setAttribute('fill', m.warna);
+        const slot = $$('#sb-slot i')[this.jumpa - 1];
+        if (slot) { slot.textContent = x.h; slot.style.setProperty('--w', m.warna); slot.classList.add('isi', betul ? 'ok' : 'tidak'); slot.title = m.nama; }
+        $('#sb-soal').hidden = true;
+        const mesej = $('#sb-mesej');
+        if (betul) { bunyi('betul'); mesej.innerHTML = `Betul! <b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari ${m.nama} (${m.terjemah.toLowerCase()}).`; mesej.className = 'akt-mesej betul'; }
+        else {
+            this.silap++; $('#sb-silap').textContent = this.silap; bunyi('salah');
+            mesej.innerHTML = `Belum tepat. <b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari <b>${m.nama}</b> (${m.terjemah.toLowerCase()}).`; mesej.className = 'akt-mesej salah';
+        }
+        if (this.jumpa >= this.BIL) setTimeout(() => this.tamat(), 1100);
+    },
+    bantu() {
+        if (this.semasa !== null) return;
+        const i = this.huruf.findIndex(x => !x.jumpa); if (i < 0) return;
+        bunyi('klik'); this.petunjuk++;
+        const g = $(`#sb-huruf .sb-h[data-i="${i}"]`);
+        g.classList.remove('kilat'); void g.getBoundingClientRect(); g.classList.add('kilat');
+        const gm = $('#sb-gambar'); // pada skrin kecil yang dizum, skrol ke huruf itu
+        if (gm.classList.contains('zum')) { const k = g.getBoundingClientRect(), b = gm.getBoundingClientRect(); gm.scrollBy({ left: k.left - b.left - b.width / 2, behavior: 'smooth' }); }
+        $('#sb-mesej').innerHTML = `${ik('bulb')} Lihat bulatan kuning yang berkelip! (mata dikurangkan 5)`; $('#sb-mesej').className = 'akt-mesej';
+    },
+    tamat() {
+        this.henti();
+        const betul = this.huruf.filter(x => x.jawab).length;
+        const mata = Math.max(10, 100 - this.silap * 5 - this.petunjuk * 5);
+        const bintang = this.bintang(mata);
+        rekod('sembunyi' + this.g.id, mata, false);
+        const nota = typeof Skor !== 'undefined' ? Skor.selesai('sembunyi', mata) : '';
+        bunyi('menang'); confetti(35);
+        const salah = this.huruf.filter(x => !x.jawab);
+        bukaModal(`<div class="besar-ikon">${ik('trophy')}</div><h2>Semua huruf dijumpai!</h2>
+          <div class="bintang-besar">${bintangSvg(bintang)}</div>
+          <div class="rumusan-stat"><div><b>${betul}/${this.BIL}</b><small>makhraj betul</small></div><div><b>${this.masa()}</b><small>masa</small></div><div><b>${this.petunjuk}</b><small>petunjuk</small></div></div>
+          ${salah.length ? `<details class="rumusan" open><summary>${ik('book')} Perkara untuk diingat (${salah.length})</summary>
+            <ul>${salah.map(x => `<li><span><b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari ${M(x.mk).nama}.</span></li>`).join('')}</ul></details>` : ''}
+          ${nota}
+          <div class="modal-butang"><button class="btn-utama" data-act="ulang">${ik('refresh')} Main semula</button>
+            <button class="btn-kaca" data-act="tukar">${ik('image')} Gambar lain</button><button class="btn-kaca" data-act="hub">Ke Aktiviti</button></div>`,
+            { ulang: () => this.mula(this.g.id), tukar: () => this.pilihGambar(), hub: () => papar('aktiviti') });
+    }
+};
+
 const Aktiviti = {
-    modul: { perbandingan: Perbandingan, padanan: Padanan, susun: Susun, seret: Seret, cari: Cari },
+    modul: { perbandingan: Perbandingan, padanan: Padanan, susun: Susun, seret: Seret, cari: Cari, sembunyi: Sembunyi },
     papar(view) {
         if (typeof Skor !== 'undefined') {
             if (KUMPULAN_AKT.includes(view) && Skor.mod === null) Skor.tanya();
