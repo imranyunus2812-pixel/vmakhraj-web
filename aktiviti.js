@@ -114,15 +114,15 @@ const Perbandingan = {
           <div class="pb-video">${this.videoHtml(k)}</div>
           <div class="kl-beza">${ik('bulb')}<p><b>Beza utama:</b> ${k.beza}</p></div>
           <div class="kl-lajur kl-${k.item.length} pb-kad">${k.item.map(it => {
-              const m = M(it.mk);
-              return `<article class="kl-kad ${it.h === this.sorot ? 'pb-sorot' : ''}" style="--w:${m.warna}">
+            const m = M(it.mk);
+            return `<article class="kl-kad ${it.h === this.sorot ? 'pb-sorot' : ''}" style="--w:${m.warna}">
                 <header><span class="kl-huruf arab">${it.h}</span>
                   <div><b>${NAMA_HURUF[it.h]}</b><small>${m.nama}</small></div>
                   <button class="ikon-btn" data-h="${it.h}" aria-label="Dengar ${NAMA_HURUF[it.h]}">${ik('volume')}</button></header>
                 <p class="kl-tempat">${it.tempat}</p>
                 <div class="kl-sifat">${it.sifat.map(s => `<span class="tag">${s}</span>`).join('')}</div>
               </article>`;
-          }).join('')}</div>`;
+        }).join('')}</div>`;
         const v = $('video', root);
         if (v) {
             v.addEventListener('error', () => { v.hidden = true; $('.pb-ralat', root).hidden = false; }, true);
@@ -681,7 +681,7 @@ window.addEventListener('message', e => {
 const Sembunyi = {
     BIL: 10, JARAK: 115,
     masuk() { this.pilihGambar(); },
-    henti() { clearInterval(this.tim); this.tim = null; },
+    henti() { clearInterval(this.tim); this.tim = null; this.tok = (this.tok || 0) + 1; this.berputar = false; },
     // ----- skrin pilih gambar -----
     pilihGambar() {
         this.henti();
@@ -695,9 +695,34 @@ const Sembunyi = {
         }).join('')}</div>
           <div class="baris-tengah"><button class="btn-utama" id="sb-rawak">${ik('play', 'isi')} Gambar rawak</button></div>`;
         root.onclick = e => {
-            const k = e.target.closest('.sb-kad'); if (k) { bunyi('klik'); this.mula(+k.dataset.g); return; }
-            if (e.target.closest('#sb-rawak')) { bunyi('klik'); this.mula(rawak(GAMBAR_SEMBUNYI).id); }
+            const k = e.target.closest('.sb-kad'); if (k && !this.berputar) { bunyi('klik'); this.mula(+k.dataset.g); return; }
+            if (e.target.closest('#sb-rawak')) this.rawak();
         };
+    },
+    // Animasi pilih rawak: sorotan bergerak dari gambar ke gambar, semakin perlahan, lalu berhenti pada satu gambar
+    rawak() {
+        if (this.berputar) return;
+        const kad = $$('#view-sembunyi .sb-kad'); if (!kad.length) return;
+        this.berputar = true;
+        $('#view-sembunyi').classList.add('sb-putar');
+        $('#sb-rawak').disabled = true;
+        const akhir = Math.floor(Math.random() * kad.length);
+        const langkah = kad.length * 3 + akhir;   // 3 pusingan penuh, kemudian berhenti pada gambar pilihan
+        const tok = this.tok = (this.tok || 0) + 1;
+        let n = 0;
+        const gerak = () => {
+            if (tok !== this.tok || !document.body.contains(kad[0])) { this.berputar = false; return; }
+            kad.forEach((k, j) => k.classList.toggle('sorot', j === n % kad.length));
+            bunyi('klik');
+            if (n >= langkah) {
+                const k = kad[akhir]; k.classList.add('terpilih');
+                setTimeout(() => { this.berputar = false; if (tok === this.tok) this.mula(+k.dataset.g); }, 1100);
+                return;
+            }
+            const baki = langkah - n++;
+            setTimeout(gerak, baki > 10 ? 70 : 70 + (10 - baki) * 40); // perlahan di hujung
+        };
+        gerak();
     },
     bintang(m) { return m >= 85 ? 3 : m >= 60 ? 2 : 1; },
     // 10 huruf berbeza: sekurang-kurangnya 3 Al-Halq, 3 Al-Lisan dan 2 Asy-Syafatain, selebihnya rawak
@@ -724,19 +749,18 @@ const Sembunyi = {
         this.g = g;
         this.huruf = this.pilihHuruf().map((x, i) => ({ h: x.huruf, mk: x.makhraj, jumpa: false, jawab: null, t: titik[i] }));
         Object.assign(this, { jumpa: 0, silap: 0, petunjuk: 0, saat: 0, semasa: null });
-        const zum = window.innerWidth < 700;
         const root = $('#view-sembunyi');
         root.innerHTML = tajukAkt(g.nama, `Cari ${this.BIL} huruf yang disorok dalam gambar. Tekan huruf yang kamu jumpa, kemudian pilih makhrajnya.`) + `
           <div class="akt-bar"><div class="akt-stat"><span>Jumpa <b id="sb-jumpa">0/${this.BIL}</b></span><span>Masa <b id="sb-masa">0:00</b></span><span>Silap <b id="sb-silap">0</b></span></div>
-            <button class="btn-kaca kecil" id="sb-zum">${zum ? 'Zum keluar' : 'Zum masuk'}</button></div>
+</div>
           <div class="sb-slot" id="sb-slot">${'<i></i>'.repeat(this.BIL)}</div>
-          <div class="sb-gambar ${zum ? 'zum' : ''}" id="sb-gambar"><svg viewBox="0 0 1152 864" role="img" aria-label="${g.nama}: gambar dengan huruf tersembunyi">
+          <div class="sb-gambar" id="sb-gambar"><svg viewBox="0 0 1152 864" role="img" aria-label="${g.nama}: gambar dengan huruf tersembunyi">
             <image href="${g.gambar}" width="1152" height="864"/>
             <g id="sb-huruf">${this.huruf.map((x, i) => {
-                const [tx, ty, warna] = x.t, putar = Math.round(Math.random() * 80 - 40), saiz = 34 + Math.round(Math.random() * 10);
-                return `<g class="sb-h" data-i="${i}" transform="translate(${tx} ${ty}) rotate(${putar})">
+            const [tx, ty, warna] = x.t, putar = Math.round(Math.random() * 80 - 40), saiz = 34 + Math.round(Math.random() * 10);
+            return `<g class="sb-h" data-i="${i}" transform="translate(${tx} ${ty}) rotate(${putar})">
                   <circle r="30" class="sb-kena"/><text class="arab" font-size="${saiz}" fill="${warna}" text-anchor="middle" dominant-baseline="central">${x.h}</text></g>`;
-            }).join('')}</g></svg></div>
+        }).join('')}</g></svg></div>
           <div class="sb-soal c" id="sb-soal" hidden></div>
           <p class="akt-mesej" id="sb-mesej">Huruf disorok di dinding, pokok, tanah dan barang-barang. Teliti betul-betul!</p>
           <div class="ks-butang"><button class="btn-kaca kecil" id="sb-bantu">${ik('bulb')} Petunjuk</button>
@@ -745,7 +769,6 @@ const Sembunyi = {
             const h = e.target.closest('.sb-h'); if (h) { this.tekan(+h.dataset.i); return; }
             const p = e.target.closest('.sb-pilihan'); if (p) { this.jawab(p.dataset.mk); return; }
             if (e.target.closest('#sb-bantu')) { this.bantu(); return; }
-            if (e.target.closest('#sb-zum')) { const z = $('#sb-gambar').classList.toggle('zum'); e.target.closest('#sb-zum').textContent = z ? 'Zum keluar' : 'Zum masuk'; return; }
             if (e.target.closest('#sb-tukar')) { bunyi('klik'); this.pilihGambar(); }
         };
         this.tim = setInterval(() => { this.saat++; const m = $('#sb-masa'); if (m) m.textContent = this.masa(); }, 1000);
@@ -791,8 +814,6 @@ const Sembunyi = {
         bunyi('klik'); this.petunjuk++;
         const g = $(`#sb-huruf .sb-h[data-i="${i}"]`);
         g.classList.remove('kilat'); void g.getBoundingClientRect(); g.classList.add('kilat');
-        const gm = $('#sb-gambar'); // pada skrin kecil yang dizum, skrol ke huruf itu
-        if (gm.classList.contains('zum')) { const k = g.getBoundingClientRect(), b = gm.getBoundingClientRect(); gm.scrollBy({ left: k.left - b.left - b.width / 2, behavior: 'smooth' }); }
         $('#sb-mesej').innerHTML = `${ik('bulb')} Lihat bulatan kuning yang berkelip! (mata dikurangkan 5)`; $('#sb-mesej').className = 'akt-mesej';
     },
     tamat() {
