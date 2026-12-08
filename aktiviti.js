@@ -2,15 +2,14 @@
 // Bergantung pada data.js, data2.js dan app.js (fungsi $, $$, kocok, rawak, bunyi, sebut, ik, bukaModal, papar ...)
 
 const SEMUA_HURUF = Object.keys(NAMA_HURUF);
-const tajukSukun = k => k.item.map(x => bacaSukun(x.h, x.mk)).join(' · '); // contoh: أَثْ · أَسْ · أَصْ
-const hurufHtml = arr => [...arr].map(h => `<span class="hh arab">${bacaSukun(h)}</span>`).join('');
+const hurufHtml = arr => [...arr].map(h => `<span class="hh arab">${h}</span>`).join('');
 const urutMk = ['jauf', 'halq', 'lisan', 'syafatain', 'khaisyum'];
 
 // Kumpulan huruf untuk aktiviti: setiap huruf + dua bunyi ghunnah (Al-Khaisyum)
 const POOL = [
-    ...HURUF_KUIZ.map(x => ({ tampil: bacaSukun(x.huruf, x.makhraj), h: x.huruf, mk: x.makhraj })),
-    { tampil: bacaSukun('ن', 'khaisyum'), h: 'ن', mk: 'khaisyum' },
-    { tampil: bacaSukun('م', 'khaisyum'), h: 'م', mk: 'khaisyum' }
+    ...HURUF_KUIZ.map(x => ({ tampil: x.huruf, h: x.huruf, mk: x.makhraj })),
+    { tampil: 'نّ', h: 'ن', mk: 'khaisyum' },
+    { tampil: 'مّ', h: 'م', mk: 'khaisyum' }
 ];
 const pilihPool = (n, minMk) => {
     let p;
@@ -50,14 +49,14 @@ function bina_takrif() {
 // ================= BELAJAR: HURUF KELIRU =================
 function bina_keliru() {
     const chip = $('#keliru-pilih'), panel = $('#keliru-panel'); if (!chip) return;
-    chip.innerHTML = KELIRU.map((k, i) => `<button class="kl-chip arab" data-i="${i}">${tajukSukun(k)}</button>`).join('');
+    chip.innerHTML = KELIRU.map((k, i) => `<button class="kl-chip arab" data-i="${i}">${k.tajuk}</button>`).join('');
     const papar_ = i => {
         $$('.kl-chip', chip).forEach((c, j) => c.classList.toggle('aktif', j === i));
         const k = KELIRU[i];
         panel.innerHTML = `<div class="kl-lajur kl-${k.item.length}">` + k.item.map(it => {
             const m = M(it.mk);
             return `<article class="kl-kad" style="--w:${m.warna}">
-              <header><span class="kl-huruf arab">${bacaSukun(it.h, it.mk)}</span>
+              <header><span class="kl-huruf arab">${it.h}</span>
                 <div><b>${NAMA_HURUF[it.h]}</b><small>${m.nama}</small></div>
                 <button class="ikon-btn" data-h="${it.h}" aria-label="Dengar ${NAMA_HURUF[it.h]}">${ik('volume')}</button></header>
               <p class="kl-tempat">${it.tempat}</p>
@@ -109,15 +108,15 @@ const Perbandingan = {
         const k = KELIRU[this.i];
         root.innerHTML = `
           <div class="akt-kepala">
-            <div><h2 class="tajuk">Perbandingan <span class="arab">${tajukSukun(k)}</span></h2>
+            <div><h2 class="tajuk">Perbandingan <span class="arab">${k.tajuk}</span></h2>
             <p class="sub">Tonton video, kemudian bandingkan tempat keluar dan sifat setiap huruf.</p></div></div>
-          <div class="kl-pilih">${KELIRU.map((x, j) => `<button class="kl-chip arab ${j === this.i ? 'aktif' : ''}" data-pb="${j}">${tajukSukun(x)}</button>`).join('')}</div>
+          <div class="kl-pilih">${KELIRU.map((x, j) => `<button class="kl-chip arab ${j === this.i ? 'aktif' : ''}" data-pb="${j}">${x.tajuk}</button>`).join('')}</div>
           <div class="pb-video">${this.videoHtml(k)}</div>
           <div class="kl-beza">${ik('bulb')}<p><b>Beza utama:</b> ${k.beza}</p></div>
           <div class="kl-lajur kl-${k.item.length} pb-kad">${k.item.map(it => {
             const m = M(it.mk);
             return `<article class="kl-kad ${it.h === this.sorot ? 'pb-sorot' : ''}" style="--w:${m.warna}">
-                <header><span class="kl-huruf arab">${bacaSukun(it.h, it.mk)}</span>
+                <header><span class="kl-huruf arab">${it.h}</span>
                   <div><b>${NAMA_HURUF[it.h]}</b><small>${m.nama}</small></div>
                   <button class="ikon-btn" data-h="${it.h}" aria-label="Dengar ${NAMA_HURUF[it.h]}">${ik('volume')}</button></header>
                 <p class="kl-tempat">${it.tempat}</p>
@@ -280,7 +279,7 @@ const Padanan = {
             this.saat++; const m = $('#pd-masa'); if (m) m.textContent = `${Math.floor(this.saat / 60)}:${String(this.saat % 60).padStart(2, '0')}`;
         }, 1000);
         const k = this.kad[+el.dataset.i];
-        el.classList.add('buka'); bunyi('klik'); if (k.jenis === 'h') sebut(k.sebut, k.mk);
+        el.classList.add('buka'); bunyi('klik'); if (k.jenis === 'h') sebut(k.sebut);
         this.terbuka.push(el);
         if (this.terbuka.length < 2) return;
         this.gerak++; $('#pd-gerak').textContent = this.gerak;
@@ -434,7 +433,7 @@ const Seret = {
             else { // ketik: pilih huruf
                 $$('.ubin', dulang).forEach(x => x.classList.remove('pilih'));
                 this.pilih = this.pilih === d.t ? null : d.t; if (this.pilih) d.t.classList.add('pilih');
-                const u = this.ubin[+d.t.dataset.i]; sebut(u.h, u.mk);
+                const u = this.ubin[+d.t.dataset.i]; sebut(u.h);
             }
         };
         root.onclick = e => {
@@ -531,7 +530,7 @@ const Cari = {
             const z = e.target.closest('.zon'); if (z) { this.semak(z.dataset.id); return; }
             const k = e.target.closest('.cr-mk'); if (k) { this.semak(k.dataset.id); return; }
             const lg = e.target.closest('.legenda li'); if (lg && this.mod === '2d') { this.semak(lg.dataset.id); return; }
-            if (e.target.closest('#cr-huruf')) { sebut(this.soalan[this.i].h, this.soalan[this.i].mk); return; }
+            if (e.target.closest('#cr-huruf')) { sebut(this.soalan[this.i].h); return; }
             if (e.target.closest('#cr-petunjuk')) { this.beriPetunjuk(); return; }
             if (e.target.closest('#cr-seterus')) { bunyi('klik'); this.seterusnya(); return; }
             if (e.target.closest('#cr-muat3d')) { bunyi('klik'); this.mula3D(true); return; }
@@ -598,7 +597,7 @@ const Cari = {
         $$('#view-cari .kp-bahagian').forEach(x => x.classList.remove('nyala'));
         $('.legenda', $('#view-cari')).classList.toggle('boleh', this.mod === '2d');
         this.hantar({ type: 'cari', huruf: q.h, id: q.mk });
-        sebut(q.h, q.mk);
+        sebut(q.h);
     },
     beriPetunjuk() {
         if (this.kunci || this.petunjuk) return;

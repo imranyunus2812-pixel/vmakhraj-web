@@ -33,12 +33,11 @@ function bunyi(jenis) {
     } catch (e) { /* abaikan */ }
 }
 
-// Sebut huruf dalam bacaan sukun (contoh: أَبْ). mk = id makhraj, untuk huruf mad (jauf) dan ghunnah (khaisyum).
-function sebut(huruf, mk) {
+function sebut(huruf) {
     if (window.BISU) return;
     // Suara komputer (ganti jika tiada fail audio)
     const tts = () => {
-        const teks = bacaSukun(huruf, mk);
+        const teks = huruf === 'ا' ? 'أَ' : huruf + 'َ';
         // Dalam aplikasi Android (APK): guna suara TextToSpeech Android
         if (window.AndroidTTS) { try { window.AndroidTTS.sebut(teks); } catch (e) { } return; }
         if (!('speechSynthesis' in window)) return;
@@ -46,10 +45,8 @@ function sebut(huruf, mk) {
         u.lang = 'ar-SA'; u.rate = 0.7;
         speechSynthesis.cancel(); speechSynthesis.speak(u);
     };
-    // Utamakan rakaman sebenar: assets/audio/<nama>.mp3 (lihat FAIL_AUDIO dalam data2.js).
-    // Huruf mad dan ghunnah mempunyai fail sendiri: <nama>-mad.mp3 dan <nama>-ghunnah.mp3
-    const asas = typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
-    const fail = asas && (mk === 'jauf' && huruf !== 'ا' ? asas + '-mad' : mk === 'khaisyum' ? asas + '-ghunnah' : asas);
+    // Utamakan rakaman sebenar: assets/audio/<nama>.mp3 (lihat FAIL_AUDIO dalam data2.js)
+    const fail = typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
     if (!fail) { tts(); return; }
     let sekali = false; const ganti = () => { if (!sekali) { sekali = true; tts(); } };
     try {
@@ -213,7 +210,7 @@ function bina_belajar() {
       <span class="km-no">${i + 1}</span>
       <strong>${m.nama}</strong>
       <small>${m.terjemah}</small>
-      <span class="huruf-mini arab">${[...new Set(m.tempat.flatMap(t => t.huruf))].map(h => `<span class="hm">${bacaSukun(h, m.id)}</span>`).join('')}</span>
+      <span class="huruf-mini arab">${[...new Set(m.tempat.flatMap(t => t.huruf))].map(h => `<span class="hm">${h}</span>`).join('')}</span>
       <span class="km-mula">Mula belajar ${ik('arrow-right')}</span>
     </button>`).join('');
     grid.addEventListener('click', e => {
@@ -244,7 +241,7 @@ function bukaDetail(id) {
           <p>${t.info}</p>
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
-            ${t.huruf.map(h => `<button class="chip arab" data-h="${h}">${bacaSukun(h, m.id)}<small>${NAMA_HURUF[h]}</small></button>`).join('')}
+            ${t.huruf.map(h => `<button class="chip arab" data-h="${h}">${h}<small>${NAMA_HURUF[h]}</small></button>`).join('')}
           </div>
         </div>
       </div>`).join('')}
@@ -256,7 +253,7 @@ function bukaDetail(id) {
     d.hidden = false;
     $('#btn-3d').onclick = () => { papar('model3d'); hantarKe3D(m.id); };
     $$('.chip', d).forEach(c => c.onclick = () => {
-        sebut(c.dataset.h, m.id); c.classList.add('lantun');
+        sebut(c.dataset.h); c.classList.add('lantun');
         setTimeout(() => c.classList.remove('lantun'), 500);
     });
 }
@@ -419,9 +416,9 @@ function kzHuruf(x) {
     const betul = M(x.makhraj);
     const lain = kocok(MK_HURUF.filter(id => id !== betul.id)).slice(0, 3).map(M);
     return {
-        jenis: 'Kenal makhraj', tanya: 'Huruf ini keluar dari mana?', besar: bacaSukun(x.huruf, betul.id), huruf: x.huruf, mk: betul.id,
+        jenis: 'Kenal makhraj', tanya: 'Huruf ini keluar dari mana?', besar: x.huruf, huruf: x.huruf, mk: betul.id,
         pilihan: kocok([betul, ...lain]).map(m => ({ teks: labelMk(m), betul: m.id === betul.id })),
-        terang: `${bacaSukun(x.huruf, betul.id)} (${NAMA_HURUF[x.huruf]}) keluar dari ${betul.nama}, iaitu ${betul.terjemah.toLowerCase()}.`
+        terang: `${x.huruf} (${NAMA_HURUF[x.huruf]}) keluar dari ${betul.nama}, iaitu ${betul.terjemah.toLowerCase()}.`
     };
 }
 function kzPilihHuruf(m, guna) {
@@ -431,8 +428,8 @@ function kzPilihHuruf(m, guna) {
     const salah = kocok(HURUF_KUIZ.filter(h => h.makhraj !== m.id)).slice(0, 3);
     return {
         jenis: 'Pilih huruf', tanya: `Pilih huruf yang keluar dari ${labelMk(m)}`, besar: m.arab, mk: m.id,
-        pilihan: kocok([betul, ...salah]).map(h => ({ teks: bacaSukun(h.huruf, h.makhraj), arab: true, betul: h === betul })),
-        terang: `${bacaSukun(betul.huruf, betul.makhraj)} (${NAMA_HURUF[betul.huruf]}) keluar dari ${m.nama}, iaitu ${m.terjemah.toLowerCase()}.`
+        pilihan: kocok([betul, ...salah]).map(h => ({ teks: h.huruf, arab: true, betul: h === betul })),
+        terang: `${betul.huruf} (${NAMA_HURUF[betul.huruf]}) keluar dari ${m.nama}, iaitu ${m.terjemah.toLowerCase()}.`
     };
 }
 function kzMaksud(m) {
@@ -492,7 +489,7 @@ function tunjukSoalan() {
     if (q.besar) {
         b.hidden = false; b.textContent = q.besar; b.classList.add('arab'); b.classList.toggle('panjang', q.besar.length > 2);
         b.title = q.huruf ? 'Tekan untuk dengar' : '';
-        b.onclick = () => { if (q.huruf) { sebut(q.huruf, q.mk); b.classList.add('lantun'); setTimeout(() => b.classList.remove('lantun'), 500); } };
+        b.onclick = () => { if (q.huruf) { sebut(q.huruf); b.classList.add('lantun'); setTimeout(() => b.classList.remove('lantun'), 500); } };
     } else b.hidden = true;
     $('#s-maklum').textContent = q.huruf ? 'Tekan huruf untuk dengar sebutannya.' : '';
     $('#s-maklum').className = 's-maklum';
@@ -501,7 +498,7 @@ function tunjukSoalan() {
     $('#s-pilihan').classList.toggle('teks', !q.pilihan[0].arab);
     $('#s-pilihan').innerHTML = q.pilihan.map((o, i) =>
         `<button class="pilihan ${o.arab ? 'arab' : ''}" data-i="${i}">${o.teks}</button>`).join('');
-    if (q.huruf) sebut(q.huruf, q.mk);
+    if (q.huruf) sebut(q.huruf);
 }
 
 function jawab(i) {
@@ -528,7 +525,7 @@ function jawab(i) {
             ${q.huruf ? `<button class="btn-kaca kecil" id="s-dengar">${ik('volume')} Dengar</button>` : ''}</div>
           <p>${ik('bulb')} <span>${q.terang}</span></p>`;
         $('#s-terang').hidden = false;
-        const dg = $('#s-dengar'); if (dg) dg.onclick = () => sebut(q.huruf, q.mk);
+        const dg = $('#s-dengar'); if (dg) dg.onclick = () => sebut(q.huruf);
     }
     const akhir = G.n + 1 >= G.soalan.length;
     const bt = $('#btn-seterus'); bt.hidden = false;
