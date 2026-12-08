@@ -7,6 +7,23 @@ const NAMA_HURUF = {
     'م': 'Mim', 'ن': 'Nun', 'ه': 'Ha (ه)', 'و': 'Wau', 'ي': 'Ya'
 };
 
+// ===== BACAAN SUKUN =====
+// Semua huruf dalam laman ini dipaparkan dan disebut dalam bacaan sukun:
+// hamzah berbaris fathah di hadapan, kemudian huruf bersukun (contoh: أَبْ, أَقْ).
+// Cara ini digunakan untuk mengenal makhraj kerana bunyi huruf berhenti tepat di tempat keluarnya.
+// Pengecualian: huruf mad (Al-Jauf) dibaca panjang, dan Al-Khaisyum dibaca bertasydid (berdengung).
+const BACAAN_KHAS = {
+    jauf: { 'ا': 'آ', 'و': 'أُو', 'ي': 'إِي' },
+    khaisyum: { 'ن': 'أَنّ', 'م': 'أَمّ' }
+};
+function bacaSukun(h, mk) {
+    const khas = BACAAN_KHAS[mk];
+    if (khas && khas[h]) return khas[h];
+    if (h === 'ا') return 'آ';        // alif sentiasa huruf mad
+    if (h === 'ء') return 'أَأْ';       // hamzah bersukun
+    return 'أَ' + h + 'ْ';
+}
+
 const MAKHRAJ = [
     {
         id: 'jauf', nama: 'Al-Jauf', terjemah: 'Rongga mulut & tekak', arab: 'الجوف', warna: '#7C5CE0',
