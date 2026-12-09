@@ -7,6 +7,24 @@ const NAMA_HURUF = {
     'م': 'Mim', 'ن': 'Nun', 'ه': 'Ha (ه)', 'و': 'Wau', 'ي': 'Ya'
 };
 
+// ===== SEBUTAN BERSUKUN (bahagian Belajar) =====
+// Cara menguji makhraj: hamzah berbaris fathah di hadapan, kemudian huruf bersukun (contoh: أَبْ).
+// Bunyi berhenti tepat di tempat keluar huruf, jadi makhrajnya jelas.
+// Pengecualian: huruf mad (Al-Jauf) dibaca panjang dan Al-Khaisyum dibaca berdengung.
+const BACAAN_KHAS = {
+    jauf: { 'ا': 'آ', 'و': 'أُو', 'ي': 'إِي' },
+    khaisyum: { 'ن': 'أَنّْ', 'م': 'أَمّْ' }
+};
+function bacaSukun(h, mk) {
+    const khas = BACAAN_KHAS[mk];
+    if (khas && khas[h]) return khas[h];
+    if (h === 'ا') return 'آ';
+    if (h === 'ء') return 'أَأْ';
+    return 'أَ' + h + 'ْ';
+}
+// Label kecil di bawah kotak sebutan
+const labelSukun = mk => mk === 'jauf' ? 'Bacaan mad' : mk === 'khaisyum' ? 'Berdengung' : 'Bersukun';
+
 const MAKHRAJ = [
     {
         id: 'jauf', nama: 'Al-Jauf', terjemah: 'Rongga mulut & tekak', arab: 'الجوف', warna: '#7C5CE0',

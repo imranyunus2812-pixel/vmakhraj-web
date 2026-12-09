@@ -33,11 +33,19 @@ function bunyi(jenis) {
     } catch (e) { /* abaikan */ }
 }
 
-function sebut(huruf) {
+// Sebutan bersukun (Belajar). Fail rakaman: assets/audio/<nama>-sukun.mp3
+// (huruf mad: <nama>-mad.mp3, Al-Khaisyum: <nama>-ghunnah.mp3). Jika tiada, guna suara komputer.
+function sebutSukun(huruf, mk) {
+    const asas = typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
+    const akhiran = mk === 'jauf' ? '-mad' : mk === 'khaisyum' ? '-ghunnah' : '-sukun';
+    sebut(huruf, { fail: asas ? asas + akhiran : null, teks: bacaSukun(huruf, mk) });
+}
+
+function sebut(huruf, pilihan) {
     if (window.BISU) return;
     // Suara komputer (ganti jika tiada fail audio)
     const tts = () => {
-        const teks = huruf === 'ا' ? 'أَ' : huruf + 'َ';
+        const teks = pilihan ? pilihan.teks : huruf === 'ا' ? 'أَ' : huruf + 'َ';
         // Dalam aplikasi Android (APK): guna suara TextToSpeech Android
         if (window.AndroidTTS) { try { window.AndroidTTS.sebut(teks); } catch (e) { } return; }
         if (!('speechSynthesis' in window)) return;
@@ -46,7 +54,7 @@ function sebut(huruf) {
         speechSynthesis.cancel(); speechSynthesis.speak(u);
     };
     // Utamakan rakaman sebenar: assets/audio/<nama>.mp3 (lihat FAIL_AUDIO dalam data2.js)
-    const fail = typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
+    const fail = pilihan ? pilihan.fail : typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
     if (!fail) { tts(); return; }
     let sekali = false; const ganti = () => { if (!sekali) { sekali = true; tts(); } };
     try {
@@ -75,7 +83,7 @@ function muatProfil() {
 }
 
 // ===== REKOD TERBAIK AKTIVITI (localStorage) =====
-// Sim.rekod digunakan oleh aktiviti.js (Padanan, Susun, Cari)
+// Sim.rekod digunakan oleh aktiviti.js (Padanan, Susun, Seret, Tersembunyi)
 function muatSim() {
     try { return Object.assign({ rekod: {} }, JSON.parse(localStorage.getItem('makhraj_adv') || '{}')); }
     catch (e) { return { rekod: {} }; }
@@ -136,7 +144,7 @@ function papar(view, opsyen = {}) {
     } else if (location.hash !== '#' + view) history.replaceState({ v: view }, '', '#' + view);
     if (view !== 'game') G.tok++;
     $$('.view').forEach(v => v.classList.toggle('aktif', v.id === 'view-' + view));
-    const dalamAktiviti = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'sembunyi'].includes(view);
+    const dalamAktiviti = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi'].includes(view);
     const navAktif = dalamAktiviti ? 'aktiviti' : view === 'perbandingan' ? 'belajar' : view;
     $$('.nav-btn').forEach(b => b.classList.toggle('aktif', b.dataset.view === navAktif));
     document.body.dataset.tab = view; // bukan data-view: pendengar klik global mencari [data-view]
@@ -234,6 +242,7 @@ function bukaDetail(id) {
       <div><h2>${m.nama}</h2><p>${m.terjemah}</p></div>
     </div>
     <p class="ringkas">${m.ringkas}</p>
+    <p class="nota-sukun">${ik('volume')} <span>Kotak kedua ialah <b>bunyi sebutan huruf makhraj yang betul ${m.id === 'jauf' ? '(bacaan mad, dipanjangkan)' : m.id === 'khaisyum' ? '(berdengung)' : 'bersukun'}</b>. Tekan untuk dengar.</span></p>
     ${m.tempat.map((t, i) => `
       <div class="tempat">
         <div class="tempat-no">${i + 1}</div>
@@ -241,7 +250,10 @@ function bukaDetail(id) {
           <p>${t.info}</p>
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
-            ${t.huruf.map(h => `<button class="chip arab" data-h="${h}">${h}<small>${NAMA_HURUF[h]}</small></button>`).join('')}
+            ${t.huruf.map(h => `<div class="huruf-pasang">
+              <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
+              <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}<small>${labelSukun(m.id)}</small></button>
+            </div>`).join('')}
           </div>
         </div>
       </div>`).join('')}
@@ -253,7 +265,8 @@ function bukaDetail(id) {
     d.hidden = false;
     $('#btn-3d').onclick = () => { papar('model3d'); hantarKe3D(m.id); };
     $$('.chip', d).forEach(c => c.onclick = () => {
-        sebut(c.dataset.h); c.classList.add('lantun');
+        if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebut(c.dataset.h);
+        c.classList.add('lantun');
         setTimeout(() => c.classList.remove('lantun'), 500);
     });
 }
@@ -613,7 +626,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.altKey && e.key === 'ArrowLeft' && document.body.dataset.tab !== 'home') { e.preventDefault(); Nav.kembali(); }
     });
     const awal = location.hash.slice(1);
-    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'sembunyi', 'perbandingan', 'skor'].includes(awal) ? awal : 'home');
+    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi', 'perbandingan', 'skor'].includes(awal) ? awal : 'home');
 });
 // ===== PWA: daftar service worker (bukan dalam aplikasi Android, yang memuatkan fail terus dari APK) =====
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
