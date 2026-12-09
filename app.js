@@ -136,7 +136,7 @@ function papar(view, opsyen = {}) {
     } else if (location.hash !== '#' + view) history.replaceState({ v: view }, '', '#' + view);
     if (view !== 'game') G.tok++;
     $$('.view').forEach(v => v.classList.toggle('aktif', v.id === 'view-' + view));
-    const dalamAktiviti = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari'].includes(view);
+    const dalamAktiviti = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'sembunyi'].includes(view);
     const navAktif = dalamAktiviti ? 'aktiviti' : view === 'perbandingan' ? 'belajar' : view;
     $$('.nav-btn').forEach(b => b.classList.toggle('aktif', b.dataset.view === navAktif));
     document.body.dataset.tab = view; // bukan data-view: pendengar klik global mencari [data-view]
@@ -578,7 +578,22 @@ function tamatKuiz() {
     });
 }
 // ===== MULA =====
+// Huruf terapung di halaman Utama: 4 huruf berbeza dipilih secara rawak setiap kali laman dibuka
+// (satu Al-Halq, satu Al-Lisan, satu Asy-Syafatain dan satu lagi huruf rawak, susunan dikocok)
+function rawakTerapung() {
+    const dari = mk => rawak(HURUF_KUIZ.filter(x => x.makhraj === mk));
+    const tiga = [dari('halq'), dari('lisan'), dari('syafatain')];
+    const satu = rawak(HURUF_KUIZ.filter(x => x.huruf !== 'ا' && !tiga.includes(x)));
+    const pilih = kocok([...tiga, satu]);
+    $$('.hero-home .terapung').forEach((el, i) => {
+        const x = pilih[i]; if (!x) return;
+        el.textContent = x.huruf;
+        el.title = `${NAMA_HURUF[x.huruf]} (${M(x.makhraj).nama})`;
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    rawakTerapung();
     bina_tema(); bina_belajar(); bina_3d(); bina_slaid();
     // Ukur ketinggian header supaya sub-menu yang melekat (sticky) duduk tepat di bawahnya
     const atas = $('.atas');
@@ -598,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.altKey && e.key === 'ArrowLeft' && document.body.dataset.tab !== 'home') { e.preventDefault(); Nav.kembali(); }
     });
     const awal = location.hash.slice(1);
-    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'perbandingan', 'skor'].includes(awal) ? awal : 'home');
+    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'sembunyi', 'perbandingan', 'skor'].includes(awal) ? awal : 'home');
 });
 // ===== PWA: daftar service worker (bukan dalam aplikasi Android, yang memuatkan fail terus dari APK) =====
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
