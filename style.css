@@ -8739,3 +8739,72 @@ html[data-tema] .chip.chip-sukun {
         min-width: 78px;
     }
 }
+
+/* =====================================================================
+   VERSI 24: Popup "Tahukah anda?" di halaman makhraj (Belajar)
+   ===================================================================== */
+.tahukah {
+    text-align: center;
+}
+
+html[data-tema] .tahukah .besar-ikon {
+    color: var(--kuning);
+}
+
+.tahukah-mk {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    color: var(--w);
+    background: color-mix(in srgb, var(--w) 14%, transparent);
+    border: 2px solid var(--w);
+}
+
+.tahukah-mk .arab {
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+
+.tahukah h2 {
+    margin: 10px 0 6px;
+}
+
+.tahukah p {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin: 0 auto 14px;
+    max-width: 440px;
+    color: var(--teks);
+}
+
+.btn-tahukah {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--teks);
+    background: color-mix(in srgb, var(--kuning) 30%, var(--kad));
+    border: 2.5px solid var(--ink);
+    box-shadow: var(--bayang-kecil);
+}
+
+.btn-tahukah .ik {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-tahukah:hover {
+    transform: translateY(-2px);
+}
+
+.tahukah p bdi.arab {
+    font-size: 1.3em;
+    line-height: 1;
+}

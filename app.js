@@ -227,6 +227,15 @@ function bina_belajar() {
     });
 }
 
+function tunjukTahukah(m) {
+    bukaModal(`<div class="tahukah" style="--w:${m.warna}">
+        <div class="besar-ikon">${ik('bulb')}</div>
+        <small class="tahukah-mk"><span class="arab">${m.arab}</span> ${m.nama}</small>
+        <h2>Tahukah anda?</h2>
+        <p>${teksTahukah(m.id)}</p>
+        <div class="modal-butang"><button class="btn-utama" data-act="ok">Faham!</button></div></div>`, { ok() { } });
+}
+
 function bukaDetail(id) {
     // Buka makhraj dari dalam halaman Belajar = satu langkah baharu (boleh Kembali)
     if (!Nav.pulihSedang && document.body.dataset.tab === 'belajar' && detailSemasa !== id && performance.now() - Nav.akhir > 400) {
@@ -242,6 +251,7 @@ function bukaDetail(id) {
       <div><h2>${m.nama}</h2><p>${m.terjemah}</p></div>
     </div>
     <p class="ringkas">${m.ringkas}</p>
+    <button class="btn-tahukah" id="btn-tahukah">${ik('bulb')} Tahukah anda?</button>
     <p class="nota-sukun">${ik('volume')} <span>Kotak kedua ialah <b>bunyi sebutan huruf makhraj yang betul ${m.id === 'jauf' ? '(bacaan mad, dipanjangkan)' : m.id === 'khaisyum' ? '(berdengung)' : 'bersukun'}</b>. Tekan untuk dengar.</span></p>
     ${m.tempat.map((t, i) => `
       <div class="tempat">
@@ -264,6 +274,13 @@ function bukaDetail(id) {
     $$('.bel-lain').forEach(e => e.hidden = true);
     d.hidden = false;
     $('#btn-3d').onclick = () => { papar('model3d'); hantarKe3D(m.id); };
+    $('#btn-tahukah').onclick = () => { bunyi('klik'); tunjukTahukah(m); };
+    // Popup muncul sekali bagi setiap makhraj dalam satu sesi (boleh dibuka semula dengan butang "Tahukah anda?")
+    let dilihat = []; try { dilihat = JSON.parse(sessionStorage.getItem('makhraj_tahukah') || '[]'); } catch (e) { }
+    if (!dilihat.includes(m.id)) {
+        dilihat.push(m.id); try { sessionStorage.setItem('makhraj_tahukah', JSON.stringify(dilihat)); } catch (e) { }
+        setTimeout(() => { if (detailSemasa === m.id && !d.hidden && document.body.dataset.tab === 'belajar') tunjukTahukah(m); }, 450);
+    }
     $$('.chip', d).forEach(c => c.onclick = () => {
         if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebut(c.dataset.h);
         c.classList.add('lantun');
