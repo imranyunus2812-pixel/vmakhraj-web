@@ -217,8 +217,8 @@ const rekod = (k, nilai, kecilLebihBaik) => {
 
 // ================= PADANAN KAD =================
 const Padanan = {
-    N: 6, kad: [], terbuka: [], pasang: 0, gerak: 0, saat: 0, tim: null, kunci: false,
-    masuk() { this.mula(this.N); }, // sentiasa permainan baharu (kad dikocok)
+    N: 4, kad: [], terbuka: [], pasang: 0, gerak: 0, saat: 0, tim: null, kunci: false,
+    masuk() { this.mula(4); }, // setiap kali dibuka: mula pada tahap 4 pasang, kad dikocok
     henti() { clearInterval(this.tim); this.tim = null; clearInterval(this.tLihat); this.tLihat = null; },
     mula(N) {
         this.henti(); this.siap = true; this.N = N;
