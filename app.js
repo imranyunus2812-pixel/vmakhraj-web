@@ -247,13 +247,7 @@ function tunjukPanduan() {
         <h2>Panduan belajar</h2>
         <p class="panduan-sub">Ikut langkah ini mengikut turutan supaya kamu faham dengan mudah.</p>
         <ol class="panduan-langkah">${PANDUAN_BELAJAR.map((x, i) => `<li><span class="pl-no">${i + 1}</span><div><b>${x.t}</b><p>${x.p}</p></div></li>`).join('')}</ol>
-        <div class="modal-butang"><button class="btn-utama" data-act="mula">${ik('play', 'isi')} Mula belajar</button></div></div>`,
-        {
-            mula() { // dari mana-mana halaman: pergi ke Belajar, kemudian ke bahagian "Apa itu makhraj?"
-                const ke = () => { const b = $('#bel-nav [data-ke="takrif"]'); if (b) b.click(); };
-                if (document.body.dataset.tab !== 'belajar') { try { sessionStorage.setItem('makhraj_panduan', '1'); } catch (e) { } papar('belajar'); setTimeout(ke, 350); } else ke();
-            }
-        });
+        <div class="modal-butang"><button class="btn-utama" data-act="ok">Faham!</button></div></div>`, { ok() { } });
 }
 
 function tunjukTahukah(m) {
