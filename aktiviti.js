@@ -481,6 +481,7 @@ const Seret = {
 // Apabila huruf dijumpai, murid perlu memilih makhraj huruf itu. Huruf dan kedudukan dikocok setiap kali main.
 const Sembunyi = {
     BIL: 10, JARAK: 115,
+    ATAS: 216, // gambar 1152x864 dipotong kepada 16:9 (1152x648) bermula dari y=216, jadi papan tanda di atas tidak kelihatan
     masuk() { this.pilihGambar(); },
     henti() { clearInterval(this.tim); this.tim = null; this.tok = (this.tok || 0) + 1; this.berputar = false; },
     // ----- bintang setiap gambar, disimpan bagi setiap pemain -----
@@ -551,7 +552,7 @@ const Sembunyi = {
     // titik rawak yang tidak terlalu rapat antara satu sama lain
     pilihTitik(g) {
         const pilih = [];
-        for (const t of kocok(g.titik)) {
+        for (const t of kocok(g.titik.filter(t => t[1] >= this.ATAS + 30))) { // hanya titik dalam kawasan 16:9
             if (pilih.every(p => Math.hypot(p[0] - t[0], p[1] - t[1]) >= this.JARAK)) pilih.push(t);
             if (pilih.length === this.BIL) break;
         }
@@ -571,14 +572,13 @@ const Sembunyi = {
           <div class="akt-bar"><div class="akt-stat"><span>Jumpa <b id="sb-jumpa">0/${this.BIL}</b></span><span>Masa <b id="sb-masa">0:00</b></span><span>Silap <b id="sb-silap">0</b></span></div>
 </div>
           <div class="sb-slot" id="sb-slot">${'<i></i>'.repeat(this.BIL)}</div>
-          <div class="sb-gambar" id="sb-gambar"><svg viewBox="0 0 1152 864" role="img" aria-label="${g.nama}: gambar dengan huruf tersembunyi">
+          <div class="sb-gambar" id="sb-gambar"><svg viewBox="0 ${this.ATAS} 1152 648" role="img" aria-label="${g.nama}: gambar dengan huruf tersembunyi">
             <image href="${g.gambar}" width="1152" height="864"/>
             <g id="sb-huruf">${this.huruf.map((x, i) => {
             const [tx, ty, warna] = x.t, putar = Math.round(Math.random() * 80 - 40), saiz = 34 + Math.round(Math.random() * 10);
             return `<g class="sb-h" data-i="${i}" transform="translate(${tx} ${ty}) rotate(${putar})">
                   <circle r="30" class="sb-kena"/><text class="arab" font-size="${saiz}" fill="${warna}" text-anchor="middle" dominant-baseline="central">${x.h}</text></g>`;
         }).join('')}</g></svg></div>
-          <div class="sb-soal c" id="sb-soal" hidden></div>
           <p class="akt-mesej" id="sb-mesej">Huruf disorok di dinding, pokok, tanah dan barang-barang. Teliti betul-betul!</p>
           <div class="ks-butang"><button class="btn-kaca kecil" id="sb-bantu">${ik('bulb')} Petunjuk</button>
             <button class="btn-kaca kecil" id="sb-tukar">${ik('image')} Tukar gambar</button></div>`;
@@ -598,15 +598,22 @@ const Sembunyi = {
         bunyi('betul'); sebut(x.h);
         const g = $(`#sb-huruf .sb-h[data-i="${i}"]`); g.classList.remove('kilat'); g.classList.add('jumpa');
         $('#sb-jumpa').textContent = `${this.jumpa}/${this.BIL}`;
-        const soal = $('#sb-soal');
-        soal.innerHTML = `<div class="sb-soal-atas"><span class="sb-soal-h arab">${x.h}</span>
-            <div><small>Kamu jumpa huruf ${NAMA_HURUF[x.h]}!</small><b>Huruf ini keluar dari mana?</b></div></div>
-          <div class="s-pilihan teks">${['jauf', 'halq', 'lisan', 'syafatain'].map(id => `<button class="pilihan sb-pilihan" data-mk="${id}">${M(id).nama} (${M(id).terjemah})</button>`).join('')}</div>`;
-        soal.hidden = false;
+        // Soalan dipaparkan sebagai popup
+        const isi = $('#modal-isi');
+        isi.innerHTML = `<div class="sb-soal">
+            <div class="sb-soal-atas"><button class="sb-soal-h arab" id="sb-dengar" title="Dengar">${x.h}</button>
+              <div><small>Kamu jumpa huruf ${NAMA_HURUF[x.h]}! (${this.jumpa}/${this.BIL})</small><b>Huruf ini keluar dari mana?</b></div></div>
+            <div class="s-pilihan teks">${['jauf', 'halq', 'lisan', 'syafatain'].map(id => `<button class="pilihan sb-pilihan" data-mk="${id}">${M(id).nama} (${M(id).terjemah})</button>`).join('')}</div>
+          </div>`;
+        isi.onclick = e => {
+            const p = e.target.closest('.sb-pilihan'); if (p) { this.jawab(p.dataset.mk, p); return; }
+            if (e.target.closest('#sb-dengar')) { sebut(x.h); return; }
+            if (e.target.closest('#sb-teruskan')) { bunyi('klik'); isi.onclick = null; tutupModal(); if (this.jumpa >= this.BIL) this.tamat(); }
+        };
+        $('#modal').hidden = false;
         $('#sb-mesej').textContent = 'Pilih makhraj untuk huruf ini.'; $('#sb-mesej').className = 'akt-mesej';
-        soal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
-    jawab(mk) {
+    jawab(mk, btn) {
         if (this.semasa === null) return;
         const i = this.semasa, x = this.huruf[i], betul = mk === x.mk, m = M(x.mk);
         this.semasa = null; x.jawab = betul;
@@ -616,14 +623,20 @@ const Sembunyi = {
         g.querySelector('text').setAttribute('fill', m.warna);
         const slot = $$('#sb-slot i')[this.jumpa - 1];
         if (slot) { slot.textContent = x.h; slot.style.setProperty('--w', m.warna); slot.classList.add('isi', betul ? 'ok' : 'tidak'); slot.title = m.nama; }
-        $('#sb-soal').hidden = true;
+        // Tunjuk jawapan dalam popup yang sama
+        $$('#modal-isi .sb-pilihan').forEach(b => { b.disabled = true; if (b.dataset.mk === x.mk) b.classList.add('betul'); });
+        if (!betul && btn) btn.classList.add('salah');
+        const akhir = this.jumpa >= this.BIL;
+        const sb = $('#modal-isi .sb-soal');
+        if (sb) sb.insertAdjacentHTML('beforeend', `<p class="s-maklum ${betul ? 'ok' : ''} sb-maklum">${betul ? '<b>Betul!</b>' : '<b>Belum tepat.</b>'}
+            <span class="arab">${x.h}</span> (${NAMA_HURUF[x.h]}) keluar dari <b>${m.nama}</b> (${m.terjemah.toLowerCase()}).</p>
+          <div class="modal-butang"><button class="btn-utama" id="sb-teruskan">${akhir ? `Lihat keputusan ${ik('trophy')}` : `Teruskan mencari ${ik('arrow-right')}`}</button></div>`);
         const mesej = $('#sb-mesej');
         if (betul) { bunyi('betul'); mesej.innerHTML = `Betul! <b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari ${m.nama} (${m.terjemah.toLowerCase()}).`; mesej.className = 'akt-mesej betul'; }
         else {
             this.silap++; $('#sb-silap').textContent = this.silap; bunyi('salah');
             mesej.innerHTML = `Belum tepat. <b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari <b>${m.nama}</b> (${m.terjemah.toLowerCase()}).`; mesej.className = 'akt-mesej salah';
         }
-        if (this.jumpa >= this.BIL) setTimeout(() => this.tamat(), 1100);
     },
     bantu() {
         if (this.semasa !== null) return;
