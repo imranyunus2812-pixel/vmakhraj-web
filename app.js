@@ -649,7 +649,6 @@ function rawakTerapung() {
 
 document.addEventListener('DOMContentLoaded', () => {
     rawakTerapung();
-    $('#btn-panduan').onclick = e => { e.stopPropagation(); bunyi('klik'); tunjukPanduan(); };
     // Maskot panduan di tepi skrin: gelembung "Perlu panduan?" muncul seketika selepas laman dibuka
     $('#maskot-panduan').onclick = () => { bunyi('klik'); $('#maskot-panduan').classList.remove('sapa'); tunjukPanduan(); };
     setTimeout(() => { const m = $('#maskot-panduan'); if (m) { m.classList.add('sapa'); setTimeout(() => m.classList.remove('sapa'), 5000); } }, 2500);

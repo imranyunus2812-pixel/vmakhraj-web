@@ -26,9 +26,16 @@ function bacaSukun(h, mk) {
 const TAHUKAH = {
     jauf: 'Huruf di bawah Al-Jauf ialah huruf mad (<bdi class="arab">ا و ي</bdi>). Bunyi panjangnya mengalir dari rongga mulut dan kerongkong, bukan dari satu titik tertentu!',
     khaisyum: 'Huruf <bdi class="arab">م</bdi> dan <bdi class="arab">ن</bdi> di bawah Al-Khaisyum bukan keluar dari hidung. Yang keluar dari rongga hidung ialah bunyi dengungnya (ghunnah)!',
-    lain: 'Huruf disebut dengan baris mati (sukun), seperti <bdi class="arab">أَبْ</bdi>, kerana bunyinya akan berhenti tepat di tempat keluarnya huruf itu, jadi lebih mudah untuk kenal pasti makhrajnya!'
+    // {contoh} diganti dengan satu huruf bersukun daripada makhraj yang sedang dibuka (dipilih secara rawak)
+    lain: 'Huruf disebut dengan baris mati (sukun), seperti {contoh}, kerana bunyinya akan berhenti tepat di tempat keluarnya huruf itu, jadi lebih mudah untuk kenal pasti makhrajnya!'
 };
-const teksTahukah = id => TAHUKAH[id] || TAHUKAH.lain;
+function teksTahukah(id) {
+    if (TAHUKAH[id]) return TAHUKAH[id];
+    const m = MAKHRAJ.find(x => x.id === id);
+    const huruf = m ? m.tempat.flatMap(t => t.huruf).filter(h => h !== 'و' && h !== 'ي') : ['ب'];
+    const h = huruf[Math.floor(Math.random() * huruf.length)];
+    return TAHUKAH.lain.replace('{contoh}', `<bdi class="arab">${bacaSukun(h, id)}</bdi>`);
+}
 
 // Label kecil di bawah kotak sebutan
 const labelSukun = mk => mk === 'jauf' ? 'Bacaan mad' : mk === 'khaisyum' ? 'Berdengung' : 'Bersukun';
