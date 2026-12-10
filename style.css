@@ -8499,11 +8499,14 @@ html.intro-aktif body {
 
 .sb-slot i.isi {
     border-style: solid;
-    border-color: var(--w);
+    border-color: var(--ink);
+    color: var(--teks);
 }
 
 .sb-slot i.tidak {
-    background: color-mix(in srgb, #EF4B6C 18%, var(--kad));
+    border-color: #EF4B6C;
+    color: #EF4B6C;
+    background: color-mix(in srgb, #EF4B6C 16%, var(--kad));
 }
 
 .sb-gambar {

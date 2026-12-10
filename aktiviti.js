@@ -622,7 +622,7 @@ const Sembunyi = {
         g.classList.add(betul ? 'betul' : 'salah');
         g.querySelector('text').setAttribute('fill', m.warna);
         const slot = $$('#sb-slot i')[this.jumpa - 1];
-        if (slot) { slot.textContent = x.h; slot.style.setProperty('--w', m.warna); slot.classList.add('isi', betul ? 'ok' : 'tidak'); slot.title = m.nama; }
+        if (slot) { slot.textContent = x.h; slot.classList.add('isi', betul ? 'ok' : 'tidak'); slot.title = m.nama; }
         // Tunjuk jawapan dalam popup yang sama
         $$('#modal-isi .sb-pilihan').forEach(b => { b.disabled = true; if (b.dataset.mk === x.mk) b.classList.add('betul'); });
         if (!betul && btn) btn.classList.add('salah');
