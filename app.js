@@ -151,7 +151,12 @@ function papar(view, opsyen = {}) {
     Nav.kemasButang();
     if (view !== 'model3d') keluarPenuh3D();
     window.scrollTo({ top: 0, behavior: tukar ? 'smooth' : 'instant' });
-    if (view === 'belajar') tutupDetail();
+    if (view === 'belajar') {
+        tutupDetail();
+        // Panduan muncul sendiri kali pertama halaman Belajar dibuka dalam satu sesi
+        let sudah = false; try { sudah = sessionStorage.getItem('makhraj_panduan') === '1'; sessionStorage.setItem('makhraj_panduan', '1'); } catch (e) { }
+        if (!sudah) setTimeout(() => { if (document.body.dataset.tab === 'belajar' && $('#detail-makhraj').hidden) tunjukPanduan(); }, 500);
+    }
     if (view === 'game') tunjukMulaKuiz();
     if (view === 'home') kemasHome();
     if (typeof Aktiviti !== 'undefined') Aktiviti.papar(view);
@@ -227,6 +232,25 @@ function bina_belajar() {
     });
 }
 
+// ===== PANDUAN BELAJAR (popup langkah demi langkah) =====
+const PANDUAN_BELAJAR = [
+    { ke: 'takrif', t: 'Apa itu makhraj?', p: 'Mula di sini. Baca maksud makhraj, makhraj am dan makhraj khas.' },
+    { ke: 'pilih-makhraj', t: 'Pembahagian makhraj', p: 'Tekan kad makhraj mengikut turutan: Al-Jauf, Al-Halq, Al-Lisan, Asy-Syafatain dan Al-Khaisyum. Tekan setiap huruf untuk dengar sebutannya, dan kotak <b>Bersukun</b> untuk dengar sebutan makhraj yang betul.' },
+    { ke: 'pilih-makhraj', t: 'Lihat dalam 3D', p: 'Dalam setiap makhraj, tekan <b>Tengok dalam 3D</b> untuk melihat tempat keluar huruf pada model kepala.' },
+    { ke: 'keliru', t: 'Huruf keliru', p: 'Bandingkan huruf yang sering tertukar. Tekan <b>Lihat perbandingan</b> untuk menonton video.' },
+    { ke: 'sifat', t: 'Sifat huruf', p: 'Selepas faham makhraj, pelajari cara setiap huruf disebut: bergetar, berdesis, melantun dan lain-lain.' },
+    { ke: null, t: 'Uji kefahaman', p: 'Akhir sekali, pergi ke <b>Aktiviti</b> dan cuba kuiz serta permainan untuk menguji apa yang telah dipelajari.' }
+];
+function tunjukPanduan() {
+    bukaModal(`<div class="panduan">
+        <div class="besar-ikon">${ik('book')}</div>
+        <h2>Panduan belajar</h2>
+        <p class="panduan-sub">Ikut langkah ini mengikut turutan supaya kamu faham dengan mudah.</p>
+        <ol class="panduan-langkah">${PANDUAN_BELAJAR.map((x, i) => `<li><span class="pl-no">${i + 1}</span><div><b>${x.t}</b><p>${x.p}</p></div></li>`).join('')}</ol>
+        <div class="modal-butang"><button class="btn-utama" data-act="mula">${ik('play', 'isi')} Mula belajar</button></div></div>`,
+        { mula() { const b = $('#bel-nav [data-ke="takrif"]'); if (b) b.click(); } });
+}
+
 function tunjukTahukah(m) {
     bukaModal(`<div class="tahukah" style="--w:${m.warna}">
         <div class="besar-ikon">${ik('bulb')}</div>
@@ -275,12 +299,8 @@ function bukaDetail(id) {
     d.hidden = false;
     $('#btn-3d').onclick = () => { papar('model3d'); hantarKe3D(m.id); };
     $('#btn-tahukah').onclick = () => { bunyi('klik'); tunjukTahukah(m); };
-    // Popup muncul sekali bagi setiap makhraj dalam satu sesi (boleh dibuka semula dengan butang "Tahukah anda?")
-    let dilihat = []; try { dilihat = JSON.parse(sessionStorage.getItem('makhraj_tahukah') || '[]'); } catch (e) { }
-    if (!dilihat.includes(m.id)) {
-        dilihat.push(m.id); try { sessionStorage.setItem('makhraj_tahukah', JSON.stringify(dilihat)); } catch (e) { }
-        setTimeout(() => { if (detailSemasa === m.id && !d.hidden && document.body.dataset.tab === 'belajar') tunjukTahukah(m); }, 450);
-    }
+    // Popup "Tahukah anda?" muncul setiap kali halaman makhraj ini dibuka
+    setTimeout(() => { if (detailSemasa === m.id && !d.hidden && document.body.dataset.tab === 'belajar') tunjukTahukah(m); }, 450);
     $$('.chip', d).forEach(c => c.onclick = () => {
         if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebut(c.dataset.h);
         c.classList.add('lantun');
@@ -624,6 +644,7 @@ function rawakTerapung() {
 
 document.addEventListener('DOMContentLoaded', () => {
     rawakTerapung();
+    $('#btn-panduan').onclick = e => { e.stopPropagation(); bunyi('klik'); tunjukPanduan(); };
     bina_tema(); bina_belajar(); bina_3d(); bina_slaid();
     // Ukur ketinggian header supaya sub-menu yang melekat (sticky) duduk tepat di bawahnya
     const atas = $('.atas');
