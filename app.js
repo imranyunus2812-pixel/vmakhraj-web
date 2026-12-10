@@ -328,7 +328,7 @@ function bukaDetail(id) {
           <div class="chip-baris">
             ${t.huruf.map(h => `<div class="huruf-pasang">
               <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
-              <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}<small>${labelSukun(m.id)}</small></button>
+              <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}</button>
             </div>`).join('')}
           </div>
         </div>
