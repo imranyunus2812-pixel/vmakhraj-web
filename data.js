@@ -19,7 +19,7 @@ function bacaSukun(h, mk) {
     const khas = BACAAN_KHAS[mk];
     if (khas && khas[h]) return khas[h];
     if (h === 'ا') return 'آ';
-    if (h === 'ء') return 'أَأْ';
+    if (h === 'ء') return 'أَءْ';
     return 'أَ' + h + 'ْ';
 }
 // Popup "Tahukah anda?" apabila halaman makhraj dibuka (bahagian Belajar)
