@@ -250,6 +250,50 @@ function tunjukPanduan() {
         <div class="modal-butang"><button class="btn-utama" data-act="ok">Faham!</button></div></div>`, { ok() { } });
 }
 
+// Maskot panduan boleh ditarik ke mana-mana. Bila dilepaskan, ia melekat semula di tepi kiri atau kanan skrin
+// (separuh tersembunyi). Tekan tanpa menarik = buka Panduan belajar. Kedudukan diingat dalam pelayar ini.
+function seretMaskot(el) {
+    if (!el) return;
+    const KUNCI = 'makhraj_maskot';
+    const had = y => Math.min(Math.max(y, 70), window.innerHeight - el.offsetHeight - 90);
+    const letak = (sisi, y) => {
+        el.classList.toggle('kiri', sisi === 'kiri');
+        el.style.left = ''; el.style.right = ''; el.style.bottom = 'auto';
+        el.style.top = had(y) + 'px';
+    };
+    try { const k = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (k) letak(k.sisi, k.y * window.innerHeight); } catch (e) { }
+    let mula = null, seret = false, dx = 0, dy = 0;
+    el.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        const r = el.getBoundingClientRect();
+        mula = { x: e.clientX, y: e.clientY }; dx = e.clientX - r.left; dy = e.clientY - r.top; seret = false;
+        el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+        if (!mula) return;
+        if (!seret && Math.hypot(e.clientX - mula.x, e.clientY - mula.y) < 8) return;
+        if (!seret) { seret = true; el.classList.add('diseret'); el.classList.remove('sapa', 'kiri'); el.style.right = 'auto'; el.style.bottom = 'auto'; }
+        const x = Math.min(Math.max(e.clientX - dx, 0), window.innerWidth - el.offsetWidth);
+        const y = Math.min(Math.max(e.clientY - dy, 0), window.innerHeight - el.offsetHeight);
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+    });
+    const lepas = e => {
+        if (!mula) return;
+        mula = null;
+        if (!seret) { bunyi('klik'); el.classList.remove('sapa'); tunjukPanduan(); return; }
+        seret = false; el.classList.remove('diseret');
+        const r = el.getBoundingClientRect();
+        const sisi = r.left + r.width / 2 < window.innerWidth / 2 ? 'kiri' : 'kanan';
+        letak(sisi, r.top); bunyi('klik');
+        try { localStorage.setItem(KUNCI, JSON.stringify({ sisi, y: parseFloat(el.style.top) / window.innerHeight })); } catch (e) { }
+    };
+    el.addEventListener('pointerup', lepas);
+    el.addEventListener('pointercancel', lepas);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tunjukPanduan(); } });
+    el.addEventListener('click', e => e.preventDefault());
+    window.addEventListener('resize', () => { if (el.style.top) el.style.top = had(parseFloat(el.style.top)) + 'px'; });
+}
+
 function tunjukTahukah(m) {
     bukaModal(`<div class="tahukah" style="--w:${m.warna}">
         <div class="besar-ikon">${ik('bulb')}</div>
@@ -644,7 +688,7 @@ function rawakTerapung() {
 document.addEventListener('DOMContentLoaded', () => {
     rawakTerapung();
     // Maskot panduan di tepi skrin: gelembung "Perlu panduan?" muncul seketika selepas laman dibuka
-    $('#maskot-panduan').onclick = () => { bunyi('klik'); $('#maskot-panduan').classList.remove('sapa'); tunjukPanduan(); };
+    seretMaskot($('#maskot-panduan'));
     setTimeout(() => { const m = $('#maskot-panduan'); if (m) { m.classList.add('sapa'); setTimeout(() => m.classList.remove('sapa'), 5000); } }, 2500);
     bina_tema(); bina_belajar(); bina_3d(); bina_slaid();
     // Ukur ketinggian header supaya sub-menu yang melekat (sticky) duduk tepat di bawahnya

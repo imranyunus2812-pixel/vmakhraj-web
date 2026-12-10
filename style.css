@@ -8921,7 +8921,10 @@ html[data-tema] .tahukah .besar-ikon {
     padding: 0;
     background: none;
     border: none;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -9037,5 +9040,73 @@ body:has(#modal:not([hidden])) .maskot-panduan {
 @media (prefers-reduced-motion: reduce) {
     .maskot-panduan .mp-watak {
         animation: none;
+    }
+}
+
+/* Maskot boleh ditarik: melekat di kiri atau kanan */
+.maskot-panduan.kiri {
+    left: 0;
+    right: auto;
+}
+
+.maskot-panduan.kiri .mp-watak {
+    translate: -46px 0;
+    rotate: 18deg;
+}
+
+.maskot-panduan.kiri:hover .mp-watak,
+.maskot-panduan.kiri.sapa .mp-watak {
+    translate: -14px 0;
+    rotate: 6deg;
+}
+
+.maskot-panduan.kiri .mp-gelembung {
+    right: auto;
+    left: 70px;
+    transform-origin: left center;
+}
+
+.maskot-panduan.kiri .mp-gelembung::after {
+    right: auto;
+    left: -9px;
+    rotate: -135deg;
+}
+
+.maskot-panduan.kiri:hover .mp-gelembung,
+.maskot-panduan.kiri.sapa .mp-gelembung {
+    left: 100px;
+    right: auto;
+}
+
+.maskot-panduan.diseret {
+    cursor: grabbing;
+}
+
+.maskot-panduan.diseret .mp-watak {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1.1;
+    transition: scale .15s;
+    animation: none;
+    filter: drop-shadow(0 10px 8px rgba(31, 37, 71, .35));
+}
+
+.maskot-panduan.diseret .mp-gelembung {
+    opacity: 0;
+}
+
+@media (max-width: 760px) {
+    .maskot-panduan.kiri .mp-watak {
+        translate: -36px 0;
+    }
+
+    .maskot-panduan.kiri:hover .mp-watak,
+    .maskot-panduan.kiri.sapa .mp-watak {
+        translate: -10px 0;
+    }
+
+    .maskot-panduan.kiri:hover .mp-gelembung,
+    .maskot-panduan.kiri.sapa .mp-gelembung {
+        left: 78px;
     }
 }
