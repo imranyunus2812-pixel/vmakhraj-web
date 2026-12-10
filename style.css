@@ -8718,6 +8718,11 @@ html[data-tema] .chip.chip-sukun {
     min-width: 96px;
     border-style: dashed;
     border-color: var(--w);
+    justify-content: center;
+    align-items: center;
+    line-height: 1.6;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .chip-sukun small {
