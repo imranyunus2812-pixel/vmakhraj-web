@@ -8919,3 +8919,135 @@ html[data-tema] .bel-nav button.bel-panduan:hover {
         height: 14px;
     }
 }
+
+/* =====================================================================
+   VERSI 26: Maskot panduan separuh tersembunyi di tepi kanan skrin
+   ===================================================================== */
+.maskot-panduan {
+    position: fixed;
+    right: 0;
+    bottom: 140px;
+    z-index: 60;
+    width: 92px;
+    height: 92px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.maskot-panduan .mp-watak {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 92px;
+    height: 92px;
+    translate: 46px 0;
+    rotate: -18deg;
+    transition: translate .35s cubic-bezier(.3, 1.5, .5, 1), rotate .35s;
+    filter: drop-shadow(-3px 4px 0 rgba(31, 37, 71, .35));
+    animation: mp-intai 3.2s ease-in-out infinite;
+}
+
+@keyframes mp-intai {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    50% {
+        transform: translateX(-6px);
+    }
+}
+
+.maskot-panduan:hover .mp-watak,
+.maskot-panduan:focus-visible .mp-watak,
+.maskot-panduan.sapa .mp-watak {
+    translate: 14px 0;
+    rotate: -6deg;
+}
+
+.mp-gelembung {
+    position: absolute;
+    right: 70px;
+    top: 50%;
+    translate: 0 -50%;
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: .9rem;
+    color: #1E2A4A;
+    background: #fff;
+    border: 2.5px solid #1F2547;
+    box-shadow: 3px 3px 0 #1F2547;
+    opacity: 0;
+    scale: .7;
+    transform-origin: right center;
+    pointer-events: none;
+    transition: opacity .25s, scale .25s, right .35s;
+}
+
+.mp-gelembung::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    translate: 0 -50%;
+    rotate: 45deg;
+    background: #fff;
+    border-right: 2.5px solid #1F2547;
+    border-top: 2.5px solid #1F2547;
+}
+
+.maskot-panduan:hover .mp-gelembung,
+.maskot-panduan:focus-visible .mp-gelembung,
+.maskot-panduan.sapa .mp-gelembung {
+    opacity: 1;
+    scale: 1;
+    right: 100px;
+}
+
+html.intro-aktif .maskot-panduan,
+body:has(#modal:not([hidden])) .maskot-panduan {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .maskot-panduan {
+        bottom: 110px;
+        width: 72px;
+        height: 72px;
+    }
+
+    .maskot-panduan .mp-watak {
+        width: 72px;
+        height: 72px;
+        translate: 36px 0;
+    }
+
+    .maskot-panduan:hover .mp-watak,
+    .maskot-panduan.sapa .mp-watak {
+        translate: 10px 0;
+    }
+
+    .mp-gelembung {
+        font-size: .8rem;
+        padding: 6px 10px;
+    }
+
+    .maskot-panduan:hover .mp-gelembung,
+    .maskot-panduan.sapa .mp-gelembung {
+        right: 78px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maskot-panduan .mp-watak {
+        animation: none;
+    }
+}

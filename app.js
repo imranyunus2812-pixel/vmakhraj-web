@@ -248,7 +248,12 @@ function tunjukPanduan() {
         <p class="panduan-sub">Ikut langkah ini mengikut turutan supaya kamu faham dengan mudah.</p>
         <ol class="panduan-langkah">${PANDUAN_BELAJAR.map((x, i) => `<li><span class="pl-no">${i + 1}</span><div><b>${x.t}</b><p>${x.p}</p></div></li>`).join('')}</ol>
         <div class="modal-butang"><button class="btn-utama" data-act="mula">${ik('play', 'isi')} Mula belajar</button></div></div>`,
-        { mula() { const b = $('#bel-nav [data-ke="takrif"]'); if (b) b.click(); } });
+        {
+            mula() { // dari mana-mana halaman: pergi ke Belajar, kemudian ke bahagian "Apa itu makhraj?"
+                const ke = () => { const b = $('#bel-nav [data-ke="takrif"]'); if (b) b.click(); };
+                if (document.body.dataset.tab !== 'belajar') { try { sessionStorage.setItem('makhraj_panduan', '1'); } catch (e) { } papar('belajar'); setTimeout(ke, 350); } else ke();
+            }
+        });
 }
 
 function tunjukTahukah(m) {
@@ -645,6 +650,9 @@ function rawakTerapung() {
 document.addEventListener('DOMContentLoaded', () => {
     rawakTerapung();
     $('#btn-panduan').onclick = e => { e.stopPropagation(); bunyi('klik'); tunjukPanduan(); };
+    // Maskot panduan di tepi skrin: gelembung "Perlu panduan?" muncul seketika selepas laman dibuka
+    $('#maskot-panduan').onclick = () => { bunyi('klik'); $('#maskot-panduan').classList.remove('sapa'); tunjukPanduan(); };
+    setTimeout(() => { const m = $('#maskot-panduan'); if (m) { m.classList.add('sapa'); setTimeout(() => m.classList.remove('sapa'), 5000); } }, 2500);
     bina_tema(); bina_belajar(); bina_3d(); bina_slaid();
     // Ukur ketinggian header supaya sub-menu yang melekat (sticky) duduk tepat di bawahnya
     const atas = $('.atas');
