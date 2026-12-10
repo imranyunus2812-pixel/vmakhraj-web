@@ -193,12 +193,11 @@ function bina_slaid() {
     const set = (n, skrol = true) => {
         i = (n + kad.length) % kad.length;
         kad.forEach((k, j) => k.classList.toggle('aktif', j === i));
-        no.textContent = `${i + 1}/${kad.length}`;
+        if (no) no.textContent = `${i + 1}/${kad.length}`;
         if (skrol && baris.scrollWidth > baris.clientWidth + 4) // telefon: slaid melintang
             baris.scrollTo({ left: kad[i].offsetLeft - (baris.clientWidth - kad[i].offsetWidth) / 2, behavior: 'smooth' });
     };
-    $('#slaid-kiri').onclick = () => { bunyi('klik'); set(i - 1); };
-    $('#slaid-kanan').onclick = () => { bunyi('klik'); set(i + 1); };
+    // butang anak panah dan nombor 1/3 telah dibuang; slaid masih boleh diseret (telefon) atau dihover (komputer)
     kad.forEach((k, j) => {
         k.addEventListener('mouseenter', () => set(j, false));
         k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); k.click(); } });
