@@ -193,7 +193,7 @@ function bina_subnav() {
     }
 }
 
-// ================= KEPALA (dikongsi Seret huruf dan Cari) =================
+// ================= KEPALA (digunakan oleh Seret huruf) =================
 function kepalaHtml() {
     const zon = Object.entries(ZON_KEPALA).map(([id, z]) =>
         `<button class="zon" data-id="${id}" style="left:${z.x}%;top:${z.y}%" aria-label="${M(id).nama}"><b>${z.no}</b></button>`).join('');
@@ -476,205 +476,6 @@ const Seret = {
     }
 };
 
-// ================= CARI DI MODEL 3D =================
-// Mod "Kepala 2D": tekan kawasan pada lakaran kepala.
-// Mod "Model 3D": model Unity dimuatkan dalam aktiviti. Pemain jawab dengan menekan bahagian pada model
-// (jika Unity dikemas kini, lihat README) atau dengan butang makhraj di bawah model.
-const tempatHuruf = (h, mk) => { const m = M(mk); return m.tempat.find(t => t.huruf.includes(h)) || m.tempat[0]; };
-const Cari = {
-    N: 8, soalan: [], i: 0, mata: 0, salah: 0, cubaan: 0, kunci: false, petunjuk: false, mod: '2d', u: 'idle', frame: null,
-    masuk() { this.mula(); }, // sentiasa permainan baharu (dikocok)
-    henti() { },
-    mula() {
-        this.siap = true; this.soalan = pilihPool(this.N, 4);
-        Object.assign(this, { i: 0, mata: 0, salah: 0, kunci: false });
-        const root = $('#view-cari');
-        root.innerHTML = tajukAkt('Cari di Model 3D', 'Dengar huruf, kemudian cari tempat ia keluar pada kepala atau model 3D.') + `
-          <div class="akt-bar">
-            <div class="seg" role="tablist">
-              <button class="g-seg ${this.mod === '2d' ? 'aktif' : ''}" data-mod="2d">Kepala 2D</button>
-              <button class="g-seg ${this.mod === '3d' ? 'aktif' : ''}" data-mod="3d">${ik('cube')} Model 3D</button>
-            </div>
-            <div class="akt-stat"><span>Soalan <b id="cr-no">1/${this.N}</b></span><span>Mata <b id="cr-mata">0</b></span><span>Silap <b id="cr-salah">0</b></span></div>
-          </div>
-          <div class="cr-titik" id="cr-titik">${this.soalan.map((_, j) => `<i data-j="${j}"></i>`).join('')}</div>
-          <div class="akt-dua cari-grid">
-            <div class="akt-kiri">
-              <div class="cr-panggung" id="cr-2d" ${this.mod === '2d' ? '' : 'hidden'}>${kepalaHtml()}</div>
-              <div class="cr-panggung" id="cr-3d" ${this.mod === '3d' ? '' : 'hidden'}>
-                <div class="cr-unity" id="cr-unity" data-u="idle">
-                  <iframe id="cr-frame" title="Model 3D untuk aktiviti Cari" allow="fullscreen; autoplay"></iframe>
-                  <div class="cr-unity-lapis" id="cr-unity-lapis"></div>
-                </div>
-                <div class="cr-jawab">${urutMk.map(id => `<button class="cr-mk" data-id="${id}" style="--w:${M(id).warna}"><span class="arab">${M(id).arab}</span>${M(id).nama}</button>`).join('')}</div>
-              </div>
-            </div>
-            <div class="akt-kanan">
-              <div class="c cari-soal">
-                <p class="s-maklum cr-label">Huruf ini keluar dari mana?</p>
-                <button class="s-besar arab" id="cr-huruf" aria-label="Dengar huruf"></button>
-                <p class="cr-dengar">${ik('volume')} Tekan huruf untuk dengar</p>
-                <p class="akt-mesej" id="cr-mesej"></p>
-                <div class="cr-butang">
-                  <button class="btn-kaca kecil" id="cr-petunjuk">${ik('bulb')} Petunjuk</button>
-                  <button class="btn-utama" id="cr-seterus" hidden>Seterusnya ${ik('arrow-right')}</button>
-                </div>
-              </div>
-              <div class="cr-info" id="cr-info" hidden></div>
-              ${legendaHtml()}
-            </div>
-          </div>`;
-        this.frame = $('#cr-frame');
-        if (this.mod === '3d') this.mula3D();
-        this.tunjuk();
-        root.onclick = e => {
-            const md = e.target.closest('[data-mod]'); if (md) { bunyi('klik'); this.tukarMod(md.dataset.mod); return; }
-            const z = e.target.closest('.zon'); if (z) { this.semak(z.dataset.id); return; }
-            const k = e.target.closest('.cr-mk'); if (k) { this.semak(k.dataset.id); return; }
-            const lg = e.target.closest('.legenda li'); if (lg && this.mod === '2d') { this.semak(lg.dataset.id); return; }
-            if (e.target.closest('#cr-huruf')) { sebut(this.soalan[this.i].h); return; }
-            if (e.target.closest('#cr-petunjuk')) { this.beriPetunjuk(); return; }
-            if (e.target.closest('#cr-seterus')) { bunyi('klik'); this.seterusnya(); return; }
-            if (e.target.closest('#cr-muat3d')) { bunyi('klik'); this.mula3D(true); return; }
-            if (e.target.closest('#cr-ke2d')) { bunyi('klik'); this.tukarMod('2d'); return; }
-            const b = e.target.closest('[data-belajar]'); if (b) { bunyi('klik'); papar('belajar'); bukaDetail(b.dataset.belajar); }
-        };
-    },
-
-    // ----- mod paparan -----
-    tukarMod(mod) {
-        if (mod === this.mod) return;
-        this.mod = mod;
-        $$('#view-cari [data-mod]').forEach(b => b.classList.toggle('aktif', b.dataset.mod === mod));
-        $('#cr-2d').hidden = mod !== '2d'; $('#cr-3d').hidden = mod !== '3d';
-        $('.legenda', $('#view-cari')).classList.toggle('boleh', mod === '2d');
-        if (mod === '3d') this.mula3D();
-    },
-    setU(st, html = '') {
-        this.u = st; const w = $('#cr-unity'); if (!w) return;
-        w.dataset.u = st; $('#cr-unity-lapis').innerHTML = html;
-    },
-    async mula3D(paksa) {
-        if (!paksa && (this.u === 'loading' || this.u === 'ready')) return;
-        this.setU('loading', `<div class="cr-pusing"></div><p>Memuatkan model 3D…</p><small>Fail besar, disyorkan guna WiFi.</small>`);
-        try {
-            const r = await fetch('unity/index.html', { method: 'HEAD', cache: 'no-store' });
-            if (!r.ok) throw new Error('tiada');
-        } catch (e) {
-            this.setU('error', `${ik('alert')}<p><b>Model 3D belum tersedia</b></p>
-              <small>Letakkan hasil build Unity WebGL dalam folder <code>unity/</code>. Buat masa ini kamu boleh jawab dengan butang makhraj di bawah, atau guna kepala 2D.</small>
-              <div class="cr-butang"><button class="btn-kaca kecil" id="cr-muat3d">${ik('refresh')} Cuba lagi</button><button class="btn-kaca kecil" id="cr-ke2d">Guna kepala 2D</button></div>`);
-            return;
-        }
-        this.frame.onload = () => {
-            if (this.frame.getAttribute('src') === 'about:blank') return;
-            clearTimeout(this.tunggu);
-            // templat Unity lalai tidak menghantar status: anggap sedia selepas 10 saat
-            this.tunggu = setTimeout(() => { if (this.u === 'loading') this.sedia3D(); }, 10000);
-        };
-        this.frame.src = 'unity/index.html';
-    },
-    sedia3D() { clearTimeout(this.tunggu); this.setU('ready'); this.hantar({ type: 'cari', huruf: this.soalan[this.i].h, id: this.soalan[this.i].mk }); },
-    hantar(msg) { if (this.u === 'ready' && this.frame && this.frame.contentWindow) this.frame.contentWindow.postMessage(msg, '*'); },
-    dariUnity(d) {
-        if (d.type === 'progress' && this.u === 'loading') { const p = $('#cr-unity-lapis p'); if (p) p.textContent = `Memuatkan model 3D… ${Math.round(d.value * 100)}%`; }
-        else if (d.type === 'ready') this.sedia3D();
-        else if (d.type === 'error') this.setU('error', `${ik('alert')}<p><b>Model 3D tidak dapat dimuatkan</b></p><small>${esc(String(d.message || '')).slice(0, 200)}</small>
-            <div class="cr-butang"><button class="btn-kaca kecil" id="cr-muat3d">${ik('refresh')} Cuba lagi</button><button class="btn-kaca kecil" id="cr-ke2d">Guna kepala 2D</button></div>`);
-        else if (d.type === 'jawapan' && d.id) this.semak(d.id);
-    },
-
-    // ----- soalan -----
-    tunjuk() {
-        const q = this.soalan[this.i];
-        Object.assign(this, { kunci: false, cubaan: 0, petunjuk: false });
-        $('#cr-no').textContent = `${this.i + 1}/${this.N}`;
-        $('#cr-huruf').textContent = q.tampil;
-        $('#cr-mesej').textContent = q.mk === 'khaisyum' ? 'Huruf ini bertasydid (berdengung). Di mana bunyinya keluar?' : 'Tekan bahagian yang betul pada kepala atau model.';
-        $('#cr-mesej').className = 'akt-mesej';
-        $('#cr-petunjuk').hidden = false; $('#cr-petunjuk').disabled = false; $('#cr-seterus').hidden = true;
-        $('#cr-info').hidden = true;
-        $$('#cr-titik i').forEach((t, j) => t.classList.toggle('kini', j === this.i));
-        $$('#view-cari .zon, #view-cari .cr-mk, #view-cari .legenda li').forEach(x => x.classList.remove('betul', 'salah-pernah', 'tunjuk'));
-        $$('#view-cari .kp-bahagian').forEach(x => x.classList.remove('nyala'));
-        $('.legenda', $('#view-cari')).classList.toggle('boleh', this.mod === '2d');
-        this.hantar({ type: 'cari', huruf: q.h, id: q.mk });
-        sebut(q.h);
-    },
-    beriPetunjuk() {
-        if (this.kunci || this.petunjuk) return;
-        bunyi('klik'); this.petunjuk = true;
-        const q = this.soalan[this.i];
-        const t = q.mk === 'khaisyum' ? 'Rasa getaran di hidung semasa bunyi dengung.' : TEMPAT_PENDEK[kunciT(tempatHuruf(q.h, q.mk))] || M(q.mk).terjemah;
-        $('#cr-mesej').innerHTML = `${ik('bulb')} Petunjuk: <b>${t}</b> (mata soalan ini dikurangkan)`;
-        $('#cr-petunjuk').disabled = true;
-    },
-    nyala(id, kelas) {
-        const z = $(`#view-cari .zon[data-id="${id}"]`), k = $(`#view-cari .cr-mk[data-id="${id}"]`), l = $(`#view-cari .legenda li[data-id="${id}"]`);
-        [z, k, l].forEach(x => x && x.classList.add(kelas));
-        if (kelas === 'betul' || kelas === 'tunjuk') $$(`#view-cari .kp-bahagian[data-mk="${id}"]`).forEach(p => p.classList.add('nyala'));
-        return z;
-    },
-    semak(id) {
-        if (this.kunci) return;
-        const q = this.soalan[this.i];
-        if (typeof Skor !== 'undefined') Skor.jawapan(q.mk, id === q.mk);
-        this.cubaan++;
-        if (id === q.mk) {
-            const dapat = Math.max(0, (this.cubaan === 1 ? 3 : this.cubaan === 2 ? 2 : 1) - (this.petunjuk ? 1 : 0));
-            this.mata += dapat; bunyi('betul'); confetti(8);
-            this.nyala(id, 'betul');
-            this.selesaiSoalan(true, dapat);
-        } else {
-            this.salah++; bunyi('salah');
-            const z = this.nyala(id, 'salah-pernah');
-            [z, $(`#view-cari .cr-mk[data-id="${id}"]`)].forEach(x => { if (x) { x.classList.add('goyang'); setTimeout(() => x.classList.remove('goyang'), 450); } });
-            $('#cr-salah').textContent = this.salah;
-            if (this.cubaan >= 3) { this.nyala(q.mk, 'tunjuk'); this.hantar({ type: 'makhraj', id: q.mk }); this.selesaiSoalan(false, 0); return; }
-            $('#cr-mesej').innerHTML = `Belum tepat, <b>${M(id).nama}</b> bukan jawapannya. ${this.cubaan === 2 ? 'Satu cubaan lagi!' : 'Cuba lagi.'}`;
-            $('#cr-mesej').className = 'akt-mesej salah';
-        }
-    },
-    selesaiSoalan(betul, dapat) {
-        this.kunci = true;
-        const q = this.soalan[this.i], m = M(q.mk), t = tempatHuruf(q.h, q.mk);
-        $('#cr-mata').textContent = this.mata;
-        const titik = $(`#cr-titik i[data-j="${this.i}"]`); if (titik) titik.classList.add(betul ? (dapat >= 3 ? 'ok' : 'separa') : 'gagal');
-        $('#cr-mesej').innerHTML = betul ? `${rawak(['Hebat!', 'Betul!', 'Pandai!', 'Mantap!'])} <b>+${dapat}</b> mata`
-            : `Jawapannya <b>${m.nama}</b>. Tidak mengapa, cuba ingat untuk soalan seterusnya.`;
-        $('#cr-mesej').className = 'akt-mesej ' + (betul ? 'betul' : 'salah');
-        const info = $('#cr-info');
-        info.style.setProperty('--w', m.warna);
-        info.innerHTML = `<header><span class="arab">${q.tampil}</span><div><b>${NAMA_HURUF[q.h]}${q.mk === 'khaisyum' ? ' bertasydid' : ''}</b><small>${m.nama} · ${m.terjemah}</small></div></header>
-          <p>${t.info}</p>${ISTILAH[kunciT(t)] ? `<p class="cr-istilah">${ISTILAH[kunciT(t)]}</p>` : ''}
-          <button class="btn-kecil" data-belajar="${q.mk}">${ik('book')} Belajar ${m.nama}</button>`;
-        info.hidden = false;
-        $('#cr-petunjuk').hidden = true;
-        const btn = $('#cr-seterus'); btn.hidden = false;
-        btn.innerHTML = this.i + 1 >= this.N ? `Lihat keputusan ${ik('trophy')}` : `Seterusnya ${ik('arrow-right')}`;
-        if (this.u === 'ready') this.hantar({ type: 'makhraj', id: q.mk });
-    },
-    seterusnya() { this.i++; if (this.i >= this.N) this.tamat(); else this.tunjuk(); },
-    tamat() {
-        const maks = this.N * 3, pct = Math.round(this.mata / maks * 100);
-        const bintang = pct >= 85 ? 3 : pct >= 60 ? 2 : 1;
-        const terbaik = rekod('cari', this.mata, false);
-        const nota = typeof Skor !== 'undefined' ? Skor.selesai('cari', pct) : '';
-        bunyi('menang'); confetti(30);
-        bukaModal(`<div class="besar-ikon">${ik('target')}</div><h2>Selesai!</h2><div class="bintang-besar">${bintangSvg(bintang)}</div>
-          <p><b>${this.mata}</b> / ${maks} mata, ${this.salah} kesilapan. Terbaik: ${terbaik} mata.</p>${nota}
-          <div class="modal-butang"><button class="btn-utama" data-act="ulang">Main semula</button><button class="btn-kaca" data-act="hub">Ke Aktiviti</button></div>`,
-            { ulang: () => this.mula(), hub: () => papar('aktiviti') });
-    }
-};
-// Mesej daripada model Unity (dalam halaman Model 3D atau dalam aktiviti Cari)
-window.addEventListener('message', e => {
-    const d = e.data; if (!d || d.src !== 'vmakhraj-unity') return;
-    if (Cari.frame && e.source === Cari.frame.contentWindow) { Cari.dariUnity(d); return; }
-    if (M3D.frame && e.source === M3D.frame.contentWindow && d.type === 'jawapan' && Cari.siap && document.body.dataset.tab === 'cari') Cari.semak(d.id);
-});
-
-// ================= PENGURUS PAPARAN =================
 // ================= CARI HURUF TERSEMBUNYI =================
 // 6 gambar (data-sembunyi.js). Setiap gambar menyorok 10 huruf yang warnanya menyatu dengan gambar.
 // Apabila huruf dijumpai, murid perlu memilih makhraj huruf itu. Huruf dan kedudukan dikocok setiap kali main.
@@ -682,14 +483,29 @@ const Sembunyi = {
     BIL: 10, JARAK: 115,
     masuk() { this.pilihGambar(); },
     henti() { clearInterval(this.tim); this.tim = null; this.tok = (this.tok || 0) + 1; this.berputar = false; },
+    // ----- bintang setiap gambar, disimpan bagi setiap pemain -----
+    // Pemain berdaftar: disimpan dalam Papan Skor (pemain.gambar). Pemain baharu bermula dengan bintang kosong.
+    // Mod main sahaja: disimpan sementara sahaja (hilang apabila laman dibuka semula).
+    tetamu: {},
+    rekodGambar() {
+        const p = typeof Skor !== 'undefined' ? Skor.pemain() : null;
+        if (!p) return this.tetamu;
+        return (p.gambar = p.gambar || {});
+    },
+    simpanGambar(id, mata) {
+        const r = this.rekodGambar(), lama = r[id] || 0;
+        if (mata > lama) { r[id] = mata; if (typeof Skor !== 'undefined' && Skor.pemain()) Skor.simpan(); }
+        return mata > lama && lama > 0; // true jika rekod baharu
+    },
     // ----- skrin pilih gambar -----
     pilihGambar() {
         this.henti();
-        const r = Sim.rekod || {};
+        this.skrin = 'pilih';
+        const r = this.rekodGambar();
         const root = $('#view-sembunyi');
         root.innerHTML = tajukAkt('Cari Huruf Tersembunyi', `Setiap gambar menyorok ${this.BIL} huruf. Cari semuanya, kemudian pilih makhraj setiap huruf.`) + `
           <div class="sb-pilih">${GAMBAR_SEMBUNYI.map(g => {
-            const m = r['sembunyi' + g.id], b = m === undefined ? 0 : this.bintang(m);
+            const m = r[g.id], b = m ? this.bintang(m) : 0;
             return `<button class="sb-kad" data-g="${g.id}"><img src="${g.gambar}" alt="${g.nama}" loading="lazy">
               <span class="sb-kad-teks"><b>${g.nama}</b><span class="bintang-baris">${bintangSvg(b)}</span></span></button>`;
         }).join('')}</div>
@@ -744,6 +560,7 @@ const Sembunyi = {
     // ----- permainan -----
     mula(id) {
         this.henti();
+        this.skrin = 'main';
         const g = GAMBAR_SEMBUNYI.find(x => x.id === id);
         const titik = this.pilihTitik(g);
         this.g = g;
@@ -821,12 +638,13 @@ const Sembunyi = {
         const betul = this.huruf.filter(x => x.jawab).length;
         const mata = Math.max(10, 100 - this.silap * 5 - this.petunjuk * 5);
         const bintang = this.bintang(mata);
-        rekod('sembunyi' + this.g.id, mata, false);
+        const baharu = this.simpanGambar(this.g.id, mata);
         const nota = typeof Skor !== 'undefined' ? Skor.selesai('sembunyi', mata) : '';
         bunyi('menang'); confetti(35);
         const salah = this.huruf.filter(x => !x.jawab);
         bukaModal(`<div class="besar-ikon">${ik('trophy')}</div><h2>Semua huruf dijumpai!</h2>
           <div class="bintang-besar">${bintangSvg(bintang)}</div>
+          ${baharu ? `<p class="rumusan-ok">${ik('trophy')} Rekod bintang baharu untuk ${this.g.nama}!</p>` : ''}
           <div class="rumusan-stat"><div><b>${betul}/${this.BIL}</b><small>makhraj betul</small></div><div><b>${this.masa()}</b><small>masa</small></div><div><b>${this.petunjuk}</b><small>petunjuk</small></div></div>
           ${salah.length ? `<details class="rumusan" open><summary>${ik('book')} Perkara untuk diingat (${salah.length})</summary>
             <ul>${salah.map(x => `<li><span><b class="arab">${x.h}</b> (${NAMA_HURUF[x.h]}) keluar dari ${M(x.mk).nama}.</span></li>`).join('')}</ul></details>` : ''}
@@ -837,8 +655,9 @@ const Sembunyi = {
     }
 };
 
+// ================= PENGURUS PAPARAN =================
 const Aktiviti = {
-    modul: { perbandingan: Perbandingan, padanan: Padanan, susun: Susun, seret: Seret, cari: Cari, sembunyi: Sembunyi },
+    modul: { perbandingan: Perbandingan, padanan: Padanan, susun: Susun, seret: Seret, sembunyi: Sembunyi },
     papar(view) {
         if (typeof Skor !== 'undefined') {
             if (KUMPULAN_AKT.includes(view) && Skor.mod === null) Skor.tanya();

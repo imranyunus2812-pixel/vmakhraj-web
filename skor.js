@@ -6,9 +6,9 @@ const SKOR_KEY = 'makhraj_skor_v1';   // semua pemain dan mata mereka (kekal)
 const SESI_KEY = 'makhraj_sesi_v1';   // pemain semasa (hilang apabila tab ditutup)
 const AKT_SKOR = [
     { id: 'kuiz', nama: 'Kuiz' }, { id: 'padanan', nama: 'Padanan' }, { id: 'susun', nama: 'Susun' },
-    { id: 'seret', nama: 'Seret' }, { id: 'cari', nama: 'Cari' }, { id: 'sembunyi', nama: 'Tersembunyi' }
+    { id: 'seret', nama: 'Seret' }, { id: 'sembunyi', nama: 'Tersembunyi' }
 ];
-const KUMPULAN_AKT = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'cari', 'sembunyi'];
+const KUMPULAN_AKT = ['aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi'];
 const MAKS_JUMLAH = AKT_SKOR.length * 100;
 
 const Skor = {
@@ -30,7 +30,7 @@ const Skor = {
     // ----- mata -----
     mata(p) {
         // Kuiz Makhraj: markah terbaik 0-100 (data lama kuiz pengembaraan, iaitu objek bintang, diabaikan)
-        const m = { kuiz: typeof p.kuiz === 'number' ? p.kuiz : 0, padanan: p.padanan || 0, susun: p.susun || 0, seret: p.seret || 0, cari: p.cari || 0, sembunyi: p.sembunyi || 0 };
+        const m = { kuiz: typeof p.kuiz === 'number' ? p.kuiz : 0, padanan: p.padanan || 0, susun: p.susun || 0, seret: p.seret || 0, sembunyi: p.sembunyi || 0 };
         m.jumlah = AKT_SKOR.reduce((a, x) => a + m[x.id], 0);
         m.dimain = AKT_SKOR.filter(x => m[x.id] > 0).length;
         return m;
@@ -97,6 +97,8 @@ const Skor = {
     selepasUbah() {
         this.kemasBar();
         const v = document.body.dataset.tab; if (v === 'skor') this.render();
+        // Bintang gambar Cari Huruf Tersembunyi ikut pemain yang dipilih
+        if (v === 'sembunyi' && typeof Sembunyi !== 'undefined' && Sembunyi.skrin === 'pilih') Sembunyi.pilihGambar();
     },
 
     // ----- penunjuk pemain (chip) -----
@@ -154,7 +156,6 @@ const Skor = {
                 <li><b>Padanan Kad:</b> semakin sedikit gerakan, semakin tinggi. Tahap lebih sukar memberi lebih banyak mata.</li>
                 <li><b>Susun Huruf:</b> 5 mata bagi setiap huruf yang betul (maksimum 100).</li>
                 <li><b>Seret Huruf:</b> semakin sedikit kesilapan, semakin tinggi.</li>
-                <li><b>Cari di Model 3D:</b> 3 mata jika betul pada cubaan pertama, 2 pada cubaan kedua, 1 pada cubaan ketiga (petunjuk tolak 1).</li>
                 <li><b>Cari Huruf Tersembunyi:</b> bermula 100 mata, tolak 5 bagi setiap makhraj yang salah atau petunjuk.</li></ul></details>
               ${senarai.length ? `<button class="btn-teks" data-skor-semua>Padam semua skor (pemilik komputer)</button>` : ''}
             </div>
@@ -176,8 +177,10 @@ const Skor = {
         const m = this.mata(p);
         const bar = urutMk.map(id => {
             const r = (p.prestasi || {})[id], mk = M(id), ada = r && r.j >= 3, pct = ada ? Math.round(r.b / r.j * 100) : 0;
-            return { id, mk, ada, pct, j: r ? r.j : 0, html: `<div class="sk-bar" style="--w:${mk.warna}"><span class="sk-bar-nama"><span class="arab">${mk.arab}</span>${mk.nama}</span>
-              <div class="sk-trek"><i style="width:${pct}%"></i></div><span class="sk-bar-nilai">${ada ? pct + '%' : 'data kurang'}</span></div>` };
+            return {
+                id, mk, ada, pct, j: r ? r.j : 0, html: `<div class="sk-bar" style="--w:${mk.warna}"><span class="sk-bar-nama"><span class="arab">${mk.arab}</span>${mk.nama}</span>
+              <div class="sk-trek"><i style="width:${pct}%"></i></div><span class="sk-bar-nilai">${ada ? pct + '%' : 'data kurang'}</span></div>`
+            };
         });
         const lemah = bar.filter(x => x.ada && x.pct < 80).sort((a, b) => a.pct - b.pct)[0];
         return `<div class="c sk-prestasi"><h3>Prestasi saya</h3>

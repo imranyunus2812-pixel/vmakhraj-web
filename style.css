@@ -8431,9 +8431,10 @@ html.intro-aktif body {
 
 .sb-pilih {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-    margin: 14px 0 18px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 14px auto 18px;
+    max-width: 760px;
 }
 
 .sb-kad {
@@ -8883,4 +8884,25 @@ html[data-tema] .bel-nav button.bel-panduan:hover {
     font-size: .95rem;
     line-height: 1.5;
     color: var(--samar);
+}
+
+/* Cari Huruf Tersembunyi: kad gambar di skrin kecil */
+@media (max-width: 700px) {
+    .sb-pilih {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .sb-kad-teks {
+        padding: 8px 10px;
+        font-size: .85rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .sb-kad-teks .ik {
+        width: 14px;
+        height: 14px;
+    }
 }
