@@ -155,6 +155,11 @@ function papar(view, opsyen = {}) {
     document.body.dataset.tab = view; // bukan data-view: pendengar klik global mencari [data-view]
     Nav.kemasButang();
     if (view !== 'model3d') keluarPenuh3D();
+    if (view === 'model3d') {
+        // Panduan Model 3D muncul sendiri kali pertama halaman ini dibuka dalam satu sesi
+        let sudah = false; try { sudah = sessionStorage.getItem('makhraj_panduan3d') === '1'; sessionStorage.setItem('makhraj_panduan3d', '1'); } catch (e) { }
+        if (!sudah) setTimeout(() => { if (document.body.dataset.tab === 'model3d') tunjukPanduan3D(); }, 600);
+    }
     window.scrollTo({ top: 0, behavior: tukar ? 'smooth' : 'instant' });
     if (view === 'belajar') {
         tutupDetail();
@@ -245,6 +250,23 @@ const PANDUAN_BELAJAR = [
     { ke: 'sifat', t: 'Sifat huruf', p: 'Selepas faham makhraj, pelajari cara setiap huruf disebut: bergetar, berdesis, melantun dan lain-lain.' },
     { ke: null, t: 'Uji kefahaman', p: 'Akhir sekali, pergi ke <b>Aktiviti</b> dan cuba kuiz serta permainan untuk menguji apa yang telah dipelajari.' }
 ];
+// ===== PANDUAN MODEL 3D =====
+const PANDUAN_3D = [
+    { t: 'Pilih makhraj', p: 'Pilih bahagian mulut pada model untuk lihat tempat keluarnya huruf.' },
+    { t: 'Kenali huruf', p: 'Tekan huruf untuk lihat namanya dan di mana ia disebut.' },
+    { t: 'Dengar sebutan', p: 'Tekan <b>Dengar Sebutan</b> dan ikut sebutannya dengan betul.' }
+];
+function tunjukPanduan3D() {
+    bukaModal(`<div class="panduan">
+        <div class="besar-ikon">${ik('cube')}</div>
+        <h2>Panduan Model 3D</h2>
+        <p class="panduan-sub">Ikut langkah ini untuk menggunakan model 3D.</p>
+        <ol class="panduan-langkah">${PANDUAN_3D.map((x, i) => `<li><span class="pl-no">${i + 1}</span><div><b>${x.t}</b><p>${x.p}</p></div></li>`).join('')}</ol>
+        <div class="modal-butang"><button class="btn-utama" data-act="ok">Faham!</button></div></div>`, { ok() { } });
+}
+// Maskot: tunjuk panduan yang sesuai dengan halaman semasa
+function panduanSemasa() { if (document.body.dataset.tab === 'model3d') tunjukPanduan3D(); else tunjukPanduan(); }
+
 function tunjukPanduan() {
     bukaModal(`<div class="panduan">
         <div class="besar-ikon">${ik('book')}</div>
@@ -284,7 +306,7 @@ function seretMaskot(el) {
     const lepas = e => {
         if (!mula) return;
         mula = null;
-        if (!seret) { bunyi('klik'); el.classList.remove('sapa'); tunjukPanduan(); return; }
+        if (!seret) { bunyi('klik'); el.classList.remove('sapa'); panduanSemasa(); return; }
         seret = false; el.classList.remove('diseret');
         const r = el.getBoundingClientRect();
         const sisi = r.left + r.width / 2 < window.innerWidth / 2 ? 'kiri' : 'kanan';
@@ -293,7 +315,7 @@ function seretMaskot(el) {
     };
     el.addEventListener('pointerup', lepas);
     el.addEventListener('pointercancel', lepas);
-    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tunjukPanduan(); } });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); panduanSemasa(); } });
     el.addEventListener('click', e => e.preventDefault());
     window.addEventListener('resize', () => { if (el.style.top) el.style.top = had(parseFloat(el.style.top)) + 'px'; });
 }
