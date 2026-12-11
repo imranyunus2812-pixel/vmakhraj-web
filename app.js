@@ -323,7 +323,7 @@ function bukaDetail(id) {
     </div>
     <p class="ringkas">${m.ringkas}</p>
     <button class="btn-tahukah" id="btn-tahukah">${ik('bulb')} Tahukah anda?</button>
-    <p class="nota-sukun">${ik('volume')} <span>Kotak kedua ialah <b>bunyi sebutan huruf makhraj yang betul ${m.id === 'jauf' ? '(bacaan mad, dipanjangkan)' : m.id === 'khaisyum' ? '(berdengung)' : 'bersukun'}</b>. Tekan untuk dengar.</span></p>
+    ${m.id === 'jauf' ? '' : `<p class="nota-sukun">${ik('volume')} <span>Kotak kedua ialah <b>bunyi sebutan huruf makhraj yang betul ${m.id === 'khaisyum' ? '(berdengung)' : 'bersukun'}</b>. Tekan untuk dengar.</span></p>`}
     ${m.tempat.map((t, i) => `
       <div class="tempat">
         <div class="tempat-no">${i + 1}</div>
@@ -331,7 +331,9 @@ function bukaDetail(id) {
           <p>${t.info}</p>
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
-            ${t.huruf.map(h => `<div class="huruf-pasang">
+            ${t.huruf.map(h => m.id === 'jauf' // Al-Jauf: huruf asal sahaja, tiada kotak kedua
+        ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
+        : `<div class="huruf-pasang">
               <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
               <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}</button>
             </div>`).join('')}
