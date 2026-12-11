@@ -4,7 +4,7 @@
 // Folder unity/ dan video tidak disimpan kerana saiznya besar.
 const CACHE = 'vmakhraj-v2';
 const ASAS = [
-    './', './index.html', './style.css', './data.js', './data2.js', './app.js', './skor.js', './data-sembunyi.js', './aktiviti.js', './animasi.js', './intro.js', './assets/vmakhraj_Logo.png',
+    './', './index.html', './style.css', './data.js', './data2.js', './app.js', './skor.js', './data-sembunyi.js', './aktiviti.js', './animasi.js', './intro.js', './assets/vmakhraj_Logo.png', './assets/character-panduan.png',
     './manifest.webmanifest', './assets/ikon/ikon-192.png', './assets/ikon/ikon-512.png'
 ];
 

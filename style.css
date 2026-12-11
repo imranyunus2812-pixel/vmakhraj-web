@@ -9115,3 +9115,103 @@ body:has(#modal:not([hidden])) .maskot-panduan {
         left: 78px;
     }
 }
+
+/* =====================================================================
+   VERSI 27: Watak panduan baharu (assets/character-panduan.png)
+   ===================================================================== */
+.maskot-panduan {
+    width: 84px;
+    height: 152px;
+}
+
+.maskot-panduan .mp-watak {
+    width: 84px;
+    height: 152px;
+    object-fit: contain;
+    object-position: center bottom;
+    translate: 44px 0;
+    rotate: -8deg;
+    transform-origin: center bottom;
+    filter: drop-shadow(-3px 4px 0 rgba(31, 37, 71, .3));
+    pointer-events: none;
+}
+
+.maskot-panduan:hover .mp-watak,
+.maskot-panduan:focus-visible .mp-watak,
+.maskot-panduan.sapa .mp-watak {
+    translate: 10px 0;
+    rotate: -3deg;
+}
+
+.maskot-panduan .mp-gelembung {
+    top: 30%;
+}
+
+.maskot-panduan:hover .mp-gelembung,
+.maskot-panduan:focus-visible .mp-gelembung,
+.maskot-panduan.sapa .mp-gelembung {
+    right: 92px;
+}
+
+/* di tepi kiri: watak diterbalikkan supaya tangan melambai menghadap ke dalam skrin */
+.maskot-panduan.kiri .mp-watak {
+    translate: -44px 0;
+    rotate: 8deg;
+    scale: -1 1;
+}
+
+.maskot-panduan.kiri:hover .mp-watak,
+.maskot-panduan.kiri.sapa .mp-watak {
+    translate: -10px 0;
+    rotate: 3deg;
+}
+
+.maskot-panduan.kiri:hover .mp-gelembung,
+.maskot-panduan.kiri.sapa .mp-gelembung {
+    left: 92px;
+    right: auto;
+}
+
+.maskot-panduan.diseret .mp-watak {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1.08;
+}
+
+@media (max-width: 760px) {
+    .maskot-panduan {
+        width: 64px;
+        height: 116px;
+        bottom: 100px;
+    }
+
+    .maskot-panduan .mp-watak {
+        width: 64px;
+        height: 116px;
+        translate: 34px 0;
+    }
+
+    .maskot-panduan:hover .mp-watak,
+    .maskot-panduan.sapa .mp-watak {
+        translate: 8px 0;
+    }
+
+    .maskot-panduan.kiri .mp-watak {
+        translate: -34px 0;
+    }
+
+    .maskot-panduan.kiri:hover .mp-watak,
+    .maskot-panduan.kiri.sapa .mp-watak {
+        translate: -8px 0;
+    }
+
+    .maskot-panduan:hover .mp-gelembung,
+    .maskot-panduan.sapa .mp-gelembung {
+        right: 70px;
+    }
+
+    .maskot-panduan.kiri:hover .mp-gelembung,
+    .maskot-panduan.kiri.sapa .mp-gelembung {
+        left: 70px;
+    }
+}
