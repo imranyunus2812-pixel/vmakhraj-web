@@ -35,6 +35,11 @@ function bunyi(jenis) {
 
 // Sebutan bersukun (Belajar). Fail rakaman: assets/audio/<nama>-sukun.mp3
 // (huruf mad: <nama>-mad.mp3, Al-Khaisyum: <nama>-ghunnah.mp3). Jika tiada, guna suara komputer.
+// Huruf Al-Khaisyum (نّ, مّ) sentiasa guna rakaman ghunnah: assets/audio/nun-ghunnah.mp3 dan mim-ghunnah.mp3
+function sebutHuruf(huruf, mk) {
+    if (mk === 'khaisyum') sebutSukun(huruf, mk); else sebut(huruf);
+}
+
 function sebutSukun(huruf, mk) {
     const asas = typeof FAIL_AUDIO !== 'undefined' && FAIL_AUDIO[huruf];
     const akhiran = mk === 'jauf' ? '-mad' : mk === 'khaisyum' ? '-ghunnah' : '-sukun';
@@ -344,7 +349,7 @@ function bukaDetail(id) {
     // Popup "Tahukah anda?" muncul setiap kali halaman makhraj ini dibuka
     setTimeout(() => { if (detailSemasa === m.id && !d.hidden && document.body.dataset.tab === 'belajar') tunjukTahukah(m); }, 450);
     $$('.chip', d).forEach(c => c.onclick = () => {
-        if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebut(c.dataset.h);
+        if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebutHuruf(c.dataset.h, m.id);
         c.classList.add('lantun');
         setTimeout(() => c.classList.remove('lantun'), 500);
     });

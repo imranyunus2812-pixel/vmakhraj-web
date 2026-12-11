@@ -281,7 +281,7 @@ const Padanan = {
             this.saat++; const m = $('#pd-masa'); if (m) m.textContent = `${Math.floor(this.saat / 60)}:${String(this.saat % 60).padStart(2, '0')}`;
         }, 1000);
         const k = this.kad[+el.dataset.i];
-        el.classList.add('buka'); bunyi('klik'); if (k.jenis === 'h') sebut(k.sebut);
+        el.classList.add('buka'); bunyi('klik'); if (k.jenis === 'h') sebutHuruf(k.sebut, k.mk);
         this.terbuka.push(el);
         if (this.terbuka.length < 2) return;
         this.gerak++; $('#pd-gerak').textContent = this.gerak;
@@ -435,7 +435,7 @@ const Seret = {
             else { // ketik: pilih huruf
                 $$('.ubin', dulang).forEach(x => x.classList.remove('pilih'));
                 this.pilih = this.pilih === d.t ? null : d.t; if (this.pilih) d.t.classList.add('pilih');
-                const u = this.ubin[+d.t.dataset.i]; sebut(u.h);
+                const u = this.ubin[+d.t.dataset.i]; sebutHuruf(u.h, u.mk);
             }
         };
         root.onclick = e => {
