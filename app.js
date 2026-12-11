@@ -349,7 +349,7 @@ function bukaDetail(id) {
     // Popup "Tahukah anda?" muncul setiap kali halaman makhraj ini dibuka
     setTimeout(() => { if (detailSemasa === m.id && !d.hidden && document.body.dataset.tab === 'belajar') tunjukTahukah(m); }, 450);
     $$('.chip', d).forEach(c => c.onclick = () => {
-        if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebutHuruf(c.dataset.h, m.id);
+        if (c.dataset.sukun) sebutSukun(c.dataset.h, m.id); else sebut(c.dataset.h); // kotak pertama: nun.mp3 / mim.mp3
         c.classList.add('lantun');
         setTimeout(() => c.classList.remove('lantun'), 500);
     });
