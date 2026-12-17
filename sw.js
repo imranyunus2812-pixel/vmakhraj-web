@@ -2,10 +2,10 @@
 // Strategi "rangkaian dahulu": sentiasa ambil fail terbaharu dari pelayan (sesuai semasa masih dikemas kini),
 // dan simpan salinan supaya aplikasi masih boleh dibuka tanpa internet.
 // Folder unity/ dan video tidak disimpan kerana saiznya besar.
-const CACHE = 'vmakhraj-v2';
+const CACHE = 'vmakhraj-v3';
 const ASAS = [
     './', './index.html', './style.css', './data.js', './data2.js', './app.js', './skor.js', './data-sembunyi.js', './aktiviti.js', './animasi.js', './intro.js', './assets/vmakhraj_Logo.png', './assets/character-panduan.png',
-    './manifest.webmanifest', './assets/ikon/ikon-192.png', './assets/ikon/ikon-512.png'
+    './manifest.webmanifest', './apple-touch-icon.png', './assets/ikon/ikon-192.png', './assets/ikon/ikon-512.png'
 ];
 
 self.addEventListener('install', e => {
