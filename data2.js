@@ -199,9 +199,9 @@ const KEPALA_SVG = `
 // Ubah teks di sini. Untuk gambar ahli, letak fail dalam folder assets/pasukan/ (contoh: afwan.jpg).
 // Jika gambar tiada, huruf awal nama akan dipaparkan.
 const TENTANG = {
-    ringkas: 'V-Makhraj ialah website pembelajaran makhraj huruf secara interaktif untuk kanak-kanak. Ia dibangunkan sebagai Projek Tahun Akhir (FYP) oleh pelajar Universiti Sains Islam Malaysia (USIM).',
+    ringkas: 'V-Makhraj ialah website pembelajaran makhraj huruf secara interaktif untuk semua peringkat umur. Ia dibangunkan sebagai Projek Tahun Akhir (FYP) oleh pelajar Universiti Sains Islam Malaysia (USIM).',
     kad: [
-        { ikon: 'flag', tajuk: 'Matlamat', teks: 'Membantu kanak-kanak menyebut huruf hijaiyah dengan betul dengan memahami tempat keluarnya setiap huruf.' },
+        { ikon: 'flag', tajuk: 'Matlamat', teks: 'Membantu semua peringkat umur menyebut huruf hijaiyah dengan betul dengan memahami tempat keluarnya setiap huruf.' },
         { ikon: 'cube', tajuk: 'Pendekatan', teks: 'Menggabungkan model 3D, audio sebutan, video perbandingan dan aktiviti permainan dalam satu website.' },
         { ikon: 'heart', tajuk: 'Harapan', teks: 'Menjadi bahan bantu belajar di rumah, di sekolah, di kelas Al-Quran dan di pusat tuisyen.' }
     ],
