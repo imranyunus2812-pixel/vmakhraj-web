@@ -42,9 +42,9 @@ const SIFAT_INTRO = {
 // Sifat berlawanan (berpasangan). huruf: senarai huruf yang mempunyai sifat itu.
 const SIFAT_PASANGAN = [
     {
-        id: 'majhur', tajuk: 'Majhur dan Mahmus', ringkas: 'Adakah pita suara di tekak bergetar ketika huruf disebut?',
+        id: 'majhur', tajuk: 'Majhur dan Mahmus', ringkas: 'Adakah pita suara di kerongkong bergetar ketika huruf disebut?',
         item: [
-            { nama: 'Majhur', arab: 'مَجْهُور', makna: 'Bergetar, nyaring', teks: 'Pita suara di tekak bergetar semasa huruf disebut. Udara yang digunakan kuat dan nafas tersekat.', warna: '#0E9BB5', huruf: 'بجدذرزضطظعغقلمنوي' },
+            { nama: 'Majhur', arab: 'مَجْهُور', makna: 'Bergetar, nyaring', teks: 'Pita suara di kerongkong bergetar semasa huruf disebut. Udara yang digunakan kuat dan nafas tersekat.', warna: '#0E9BB5', huruf: 'بجدذرزضطظعغقلمنوي' },
             { nama: 'Mahmus', arab: 'مَهْمُوس', makna: 'Tidak bergetar, senyap', teks: 'Pita suara tidak bergetar semasa huruf disebut. Tekanan udara lemah dan nafas tidak tersekat.', warna: '#DB2777', huruf: 'سكتفحثهشخص' }
         ],
         ingat: 'سَكَتَ فَحَثَّهُ شَخْصٌ', nota: 'Kata ini mengumpulkan 10 huruf mahmus. Hamzah (ء) mempunyai sifat neutral, lihat sifat tidak berlawanan.'
@@ -115,18 +115,18 @@ const KELIRU = [
     },
     {
         tajuk: 'ح · ه', video: 'assets/video/keliru-2.mp4',
-        beza: 'Kedua-duanya keluar dari tekak dengan nafas yang terlepas. ح keluar dari tengah tekak dan suaranya ditekan di situ, manakala ه keluar dari pangkal tekak yang lebih dalam.',
+        beza: 'Kedua-duanya keluar dari kerongkong dengan nafas yang terlepas. ح keluar dari tengah kerongkong dan suaranya ditekan di situ, manakala ه keluar dari pangkal kerongkong yang lebih dalam.',
         item: [
-            { h: 'ح', mk: 'halq', tempat: 'Suara ditekan ke tengah tekak, iaitu dinding tekak yang menyempitkan laluan suara.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
-            { h: 'ه', mk: 'halq', tempat: 'Suara ditekan ke pangkal tekak, di kawasan pita suara.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', "Khafa'"] }
+            { h: 'ح', mk: 'halq', tempat: 'Suara ditekan ke tengah kerongkong, iaitu dinding kerongkong yang menyempitkan laluan suara.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
+            { h: 'ه', mk: 'halq', tempat: 'Suara ditekan ke pangkal kerongkong, di kawasan pita suara.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', "Khafa'"] }
         ]
     },
     {
         tajuk: 'ع · ء', video: 'assets/video/keliru-3.mp4',
-        beza: 'Kedua-duanya keluar dari tekak. ع keluar dari tengah tekak dan suaranya sederhana (tawassut), manakala ء keluar dari pangkal tekak dan suaranya tertahan seketika (syiddah).',
+        beza: 'Kedua-duanya keluar dari kerongkong. ع keluar dari tengah kerongkong dan suaranya sederhana (tawassut), manakala ء keluar dari pangkal kerongkong dan suaranya tertahan seketika (syiddah).',
         item: [
-            { h: 'ع', mk: 'halq', tempat: 'Suara ditekan ke tengah tekak, tempat dinding tekak menyempitkan laluan suara.', sifat: ['Jahr', 'Tawassut', 'Istifal', 'Infitah', 'Ismat'] },
-            { h: 'ء', mk: 'halq', tempat: 'Suara ditekan ke pangkal tekak, di kawasan pita suara.', sifat: ['Jahr', 'Syiddah', 'Istifal', 'Infitah', 'Ismat'] }
+            { h: 'ع', mk: 'halq', tempat: 'Suara ditekan ke tengah kerongkong, tempat dinding kerongkong menyempitkan laluan suara.', sifat: ['Jahr', 'Tawassut', 'Istifal', 'Infitah', 'Ismat'] },
+            { h: 'ء', mk: 'halq', tempat: 'Suara ditekan ke pangkal kerongkong, di kawasan pita suara.', sifat: ['Jahr', 'Syiddah', 'Istifal', 'Infitah', 'Ismat'] }
         ]
     },
     {
@@ -183,7 +183,7 @@ const ZON_KEPALA = {
     khaisyum: { x: 36, y: 36, no: 1 },   // rongga hidung
     syafatain: { x: 21, y: 54, no: 2 },   // bibir
     lisan: { x: 41, y: 59, no: 3 },   // lidah
-    jauf: { x: 56, y: 50, no: 4 },   // rongga mulut dan tekak
+    jauf: { x: 56, y: 50, no: 4 },   // rongga mulut
     halq: { x: 69, y: 75, no: 5 }    // kerongkong
 };
 // Lakaran keratan sisi kepala (viewBox 0 0 200 240). Setiap bahagian ada data-mk supaya boleh diserlahkan.

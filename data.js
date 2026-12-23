@@ -42,20 +42,20 @@ const labelSukun = mk => mk === 'jauf' ? 'Bacaan mad' : mk === 'khaisyum' ? 'Ber
 
 const MAKHRAJ = [
     {
-        id: 'jauf', nama: 'Al-Jauf', terjemah: 'Rongga mulut & tekak', arab: 'الجوف', warna: '#7C5CE0',
-        ringkas: 'Bunyi keluar dari ruang kosong di dalam mulut dan tekak. Ini untuk huruf mad (panjang).',
+        id: 'jauf', nama: 'Al-Jauf', terjemah: 'Rongga mulut', arab: 'الجوف', warna: '#7C5CE0',
+        ringkas: 'Bunyi keluar dari ruang kosong di dalam rongga mulut. Ini untuk huruf mad (panjang).',
         tempat: [
-            { huruf: ['ا', 'و', 'ي'], info: 'Ruang kosong mulut dan tekak. Bunyi dipanjangkan 2 harakat, tanpa menyentuh bahagian mulut yang lain.' }
+            { huruf: ['ا', 'و', 'ي'], info: 'Ruang kosong rongga mulut. Bunyi dipanjangkan 2 harakat, tanpa menyentuh bahagian mulut yang lain.' }
         ],
         tip: 'Buka mulut dan alirkan nafas dengan lembut, seperti menyebut "aaaa..." panjang.'
     },
     {
-        id: 'halq', nama: 'Al-Halq', terjemah: 'Tekak', arab: 'الحلق', warna: '#10A672',
-        ringkas: 'Bunyi keluar dari tekak. Ada 3 tempat: pangkal, tengah dan hujung tekak.',
+        id: 'halq', nama: 'Al-Halq', terjemah: 'Kerongkong', arab: 'الحلق', warna: '#10A672',
+        ringkas: 'Bunyi keluar dari kerongkong. Ada 3 tempat: pangkal, tengah dan hujung kerongkong.',
         tempat: [
-            { huruf: ['ء', 'ه'], info: 'Pangkal tekak (paling dalam).' },
-            { huruf: ['ع', 'ح'], info: 'Tengah tekak.' },
-            { huruf: ['غ', 'خ'], info: 'Hujung tekak (paling dekat dengan mulut).' }
+            { huruf: ['ء', 'ه'], info: 'Pangkal kerongkong (paling dalam).' },
+            { huruf: ['ع', 'ح'], info: 'Tengah kerongkong.' },
+            { huruf: ['غ', 'خ'], info: 'Hujung kerongkong (paling dekat dengan mulut).' }
         ],
         tip: 'Letakkan jari di leher dan rasa getaran semasa menyebut huruf-huruf ini.'
     },
@@ -98,9 +98,9 @@ const MAKHRAJ = [
 // Istilah tajwid. Kunci = huruf dalam satu tempat disambung.
 const ISTILAH = {
     'اوي': 'Al-Jauf (الجوف): huruf mad. Alif, Wau sukun selepas dammah, dan Ya sukun selepas kasrah.',
-    'ءه': 'Aqsa al-Halq (أقصى الحلق): pangkal tekak. Huruf halqiyyah.',
-    'عح': 'Wasat al-Halq (وسط الحلق): tengah tekak. Huruf halqiyyah.',
-    'غخ': 'Adna al-Halq (أدنى الحلق): hujung tekak. Huruf halqiyyah.',
+    'ءه': 'Aqsa al-Halq (أقصى الحلق): pangkal kerongkong. Huruf halqiyyah.',
+    'عح': 'Wasat al-Halq (وسط الحلق): tengah kerongkong. Huruf halqiyyah.',
+    'غخ': 'Adna al-Halq (أدنى الحلق): hujung kerongkong. Huruf halqiyyah.',
     'ق': 'Aqsa al-Lisan (أقصى اللسان) bersama lelangit lembut. Huruf lahawiyyah.',
     'ك': 'Aqsa al-Lisan, sedikit ke hadapan daripada Qaf. Huruf lahawiyyah.',
     'جشي': 'Wasat al-Lisan (وسط اللسان) bersama lelangit keras. Huruf syajariyyah.',
@@ -118,9 +118,9 @@ const ISTILAH = {
 
 // Nama pendek setiap tempat (untuk soalan game)
 const TEMPAT_PENDEK = {
-    'ءه': 'Pangkal tekak',
-    'عح': 'Tengah tekak',
-    'غخ': 'Hujung tekak',
+    'ءه': 'Pangkal kerongkong',
+    'عح': 'Tengah kerongkong',
+    'غخ': 'Hujung kerongkong',
     'ق': 'Pangkal lidah (paling belakang)',
     'ك': 'Pangkal lidah (agak ke depan)',
     'جشي': 'Tengah lidah',
@@ -168,14 +168,14 @@ const SOALAN_MUDAH = [
         tanya: 'Bunyi dengung (ghunnah) keluar dari mana?',
         mk: 'khaisyum',
         betul: 'Al-Khaisyum (Pangkal hidung)',
-        salah: ['Al-Halq (Tekak)', 'Al-Lisan (Lidah)', 'Asy-Syafatain (Dua bibir)'],
+        salah: ['Al-Halq (Kerongkong)', 'Al-Lisan (Lidah)', 'Asy-Syafatain (Dua bibir)'],
         terang: 'Bunyi dengung keluar dari Al-Khaisyum, iaitu pangkal hidung.'
     },
     {
         tanya: 'Makhraj manakah yang paling banyak huruf?',
         mk: 'lisan',
         betul: 'Al-Lisan (Lidah)',
-        salah: ['Al-Halq (Tekak)', 'Asy-Syafatain (Dua bibir)', 'Al-Jauf (Rongga mulut & tekak)'],
+        salah: ['Al-Halq (Kerongkong)', 'Asy-Syafatain (Dua bibir)', 'Al-Jauf (Rongga mulut)'],
         terang: 'Al-Lisan (lidah) mempunyai paling banyak huruf, iaitu 18 huruf.'
     }
 ];
