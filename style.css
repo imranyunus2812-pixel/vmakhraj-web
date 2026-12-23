@@ -1,6 +1,4 @@
 :root {
-    /* Fon antara muka (semua teks kecuali tulisan Arab) */
-    --fon-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --bg: #0B1020;
     --bg2: #121936;
     --kaca: rgba(255, 255, 255, .07);
@@ -31,7 +29,7 @@ html {
 }
 
 body {
-    font-family: var(--fon-ui);
+    font-family: 'Fredoka', system-ui, sans-serif;
     background: var(--bg);
     color: var(--teks);
     min-height: 100vh;
@@ -616,7 +614,7 @@ main {
 }
 
 .chip small {
-    font-family: var(--fon-ui);
+    font-family: 'Fredoka';
     font-size: .8rem;
     direction: ltr;
     opacity: .9;
@@ -700,7 +698,7 @@ body.kunci-skrol {
 }
 
 .kepala3d h2 {
-    font-family: var(--fon-ui);
+    font-family: 'Noto Serif', Georgia, serif;
     font-size: clamp(1.8rem, 5vw, 2.8rem);
     line-height: 1.15;
     font-weight: 700;
@@ -980,7 +978,7 @@ body.kunci-skrol {
     inset: 0;
     display: grid;
     place-items: center;
-    font-family: var(--fon-ui);
+    font-family: 'Noto Serif', serif;
     font-size: 1.7rem;
     color: var(--emas3);
 }
@@ -1193,7 +1191,7 @@ body.kunci-skrol {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font-family: var(--fon-ui);
+    font-family: 'Noto Serif', serif;
     font-weight: 700;
     color: #3a2a07;
     background: linear-gradient(180deg, #F7E3A6, #C9983F);
@@ -4180,7 +4178,7 @@ body[data-tab="home"] main {
 }
 
 .s-besar.ayat small {
-    font-family: var(--fon-ui);
+    font-family: 'Fredoka', sans-serif;
     direction: ltr;
     font-size: .8rem;
     color: var(--samar);
@@ -9293,7 +9291,7 @@ body:has(#modal:not([hidden])) .maskot-panduan {
 }
 
 .tk-foto span {
-    font-family: var(--fon-ui);
+    font-family: 'Fredoka', 'Baloo 2', sans-serif;
     font-weight: 700;
     font-size: 2rem;
     color: var(--w);
@@ -9402,36 +9400,4 @@ body:has(#modal:not([hidden])) .maskot-panduan {
         justify-self: center;
         width: calc(50% - 5px);
     }
-}
-
-/* =====================================================================
-   VERSI 29: Fon mudah dibaca (Plus Jakarta Sans / Inter), kecuali tulisan Arab
-   ===================================================================== */
-html,
-body,
-button,
-input,
-select,
-textarea {
-    font-family: var(--fon-ui);
-}
-
-h1,
-h2,
-h3,
-h4,
-.tajuk {
-    font-family: var(--fon-ui);
-    letter-spacing: -0.01em;
-}
-
-.arab,
-.arab-nama,
-bdi.arab {
-    font-family: 'Noto Naskh Arabic', serif;
-}
-
-.chip.arab small,
-.pilihan.arab small {
-    font-family: var(--fon-ui);
 }
