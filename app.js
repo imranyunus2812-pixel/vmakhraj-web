@@ -8,7 +8,7 @@ const rawak = a => a[Math.floor(Math.random() * a.length)];
 // Kocok Fisher-Yates: setiap susunan mempunyai peluang yang sama
 const kocok = a => {
     const b = [...a];
-    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]]; }
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
     return b;
 };
 
@@ -320,6 +320,31 @@ function seretMaskot(el) {
     window.addEventListener('resize', () => { if (el.style.top) el.style.top = had(parseFloat(el.style.top)) + 'px'; });
 }
 
+// ===== TENTANG KAMI =====
+// Gambar ahli: letak dalam assets/pasukan/ ikut nama fail dalam PASUKAN (data2.js). Jika tiada, huruf awal nama dipaparkan.
+function bina_tentang() {
+    const el = $('#view-tentang'); if (!el || typeof PASUKAN === 'undefined') return;
+    const awal = n => n.replace(/^(Muhammad|Puan|Encik|Ahmad)\s+/i, '').split(/\s+/).filter(w => !/^bin(ti)?$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const kad = a => `<article class="tk-ahli" style="--w:${a.warna}">
+        <div class="tk-foto"><span>${awal(a.nama)}</span>${a.gambar ? `<img src="${a.gambar}" alt="${a.nama}" loading="lazy" onerror="this.remove()">` : ''}</div>
+        <h3>${a.nama}</h3><span class="tk-peranan">${a.peranan}</span>
+        ${a.tugas ? `<p>${a.tugas}</p>` : ''}</article>`;
+    const pembangun = PASUKAN.filter(a => a.kumpulan === 'pembangun'), penyelia = PASUKAN.filter(a => a.kumpulan === 'penyelia');
+    el.innerHTML = `
+      <div class="tk-hero">
+        <img class="tk-logo" src="assets/vmakhraj_Logo.png" alt="Logo V-Makhraj">
+        <span class="lencana">${TENTANG.lencana}</span>
+        <h2 class="tajuk">Tentang Kami</h2>
+        <p class="sub">${TENTANG.ringkas}</p>
+      </div>
+      <div class="tk-grid tk-matlamat">${TENTANG.kad.map(k => `<article class="tk-kad"><h3>${ik(k.ikon)} ${k.tajuk}</h3><p>${k.teks}</p></article>`).join('')}</div>
+      <h3 class="bel-kecil tk-sub">Pembangun <span class="bil">${pembangun.length}</span></h3>
+      <div class="tk-pasukan">${pembangun.map(kad).join('')}</div>
+      <h3 class="bel-kecil tk-sub">Penyelia <span class="bil">${penyelia.length}</span></h3>
+      <div class="tk-pasukan dua">${penyelia.map(kad).join('')}</div>
+      <p class="tk-penutup">${ik('heart')} ${TENTANG.penutup}</p>`;
+}
+
 function tunjukTahukah(m) {
     bukaModal(`<div class="tahukah" style="--w:${m.warna}">
         <div class="besar-ikon">${ik('bulb')}</div>
@@ -354,8 +379,8 @@ function bukaDetail(id) {
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
             ${t.huruf.map(h => m.id === 'jauf' // Al-Jauf: huruf asal sahaja, tiada kotak kedua
-        ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
-        : `<div class="huruf-pasang">
+                ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
+                : `<div class="huruf-pasang">
               <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
               <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}</button>
             </div>`).join('')}
@@ -737,7 +762,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.altKey && e.key === 'ArrowLeft' && document.body.dataset.tab !== 'home') { e.preventDefault(); Nav.kembali(); }
     });
     const awal = location.hash.slice(1);
-    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi', 'perbandingan', 'skor'].includes(awal) ? awal : 'home');
+    bina_tentang();
+    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi', 'perbandingan', 'skor', 'tentang'].includes(awal) ? awal : 'home');
 });
 // ===== PWA: daftar service worker (bukan dalam aplikasi Android, yang memuatkan fail terus dari APK) =====
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
