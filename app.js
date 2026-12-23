@@ -327,7 +327,7 @@ function bina_tentang() {
     const awal = n => n.replace(/^(Muhammad|Puan|Encik|Ahmad)\s+/i, '').split(/\s+/).filter(w => !/^bin(ti)?$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     const kad = a => `<article class="tk-ahli" style="--w:${a.warna}">
         <div class="tk-foto"><span>${awal(a.nama)}</span>${a.gambar ? `<img src="${a.gambar}" alt="${a.nama}" loading="lazy" onerror="this.remove()">` : ''}</div>
-        <h3>${a.nama}</h3><span class="tk-peranan">${a.peranan}</span>
+        <h3>${a.nama}</h3>
         ${a.tugas ? `<p>${a.tugas}</p>` : ''}</article>`;
     const pembangun = PASUKAN.filter(a => a.kumpulan === 'pembangun'), penyelia = PASUKAN.filter(a => a.kumpulan === 'penyelia');
     el.innerHTML = `
