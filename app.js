@@ -8,7 +8,7 @@ const rawak = a => a[Math.floor(Math.random() * a.length)];
 // Kocok Fisher-Yates: setiap susunan mempunyai peluang yang sama
 const kocok = a => {
     const b = [...a];
-    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]]; }
     return b;
 };
 
@@ -333,14 +333,13 @@ function bina_tentang() {
     el.innerHTML = `
       <div class="tk-hero">
         <img class="tk-logo" src="assets/vmakhraj_Logo.png" alt="Logo V-Makhraj">
-        <span class="lencana">${TENTANG.lencana}</span>
         <h2 class="tajuk">Tentang Kami</h2>
         <p class="sub">${TENTANG.ringkas}</p>
       </div>
       <div class="tk-grid tk-matlamat">${TENTANG.kad.map(k => `<article class="tk-kad"><h3>${ik(k.ikon)} ${k.tajuk}</h3><p>${k.teks}</p></article>`).join('')}</div>
-      <h3 class="bel-kecil tk-sub">Pembangun <span class="bil">${pembangun.length}</span></h3>
+      <h3 class="bel-kecil tk-sub">Pembangun</h3>
       <div class="tk-pasukan">${pembangun.map(kad).join('')}</div>
-      <h3 class="bel-kecil tk-sub">Penyelia <span class="bil">${penyelia.length}</span></h3>
+      <h3 class="bel-kecil tk-sub">Penyelia</h3>
       <div class="tk-pasukan dua">${penyelia.map(kad).join('')}</div>
       <p class="tk-penutup">${ik('heart')} ${TENTANG.penutup}</p>`;
 }
@@ -379,8 +378,8 @@ function bukaDetail(id) {
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
             ${t.huruf.map(h => m.id === 'jauf' // Al-Jauf: huruf asal sahaja, tiada kotak kedua
-                ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
-                : `<div class="huruf-pasang">
+        ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
+        : `<div class="huruf-pasang">
               <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
               <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}</button>
             </div>`).join('')}
