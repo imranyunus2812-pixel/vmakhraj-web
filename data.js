@@ -70,9 +70,9 @@ const MAKHRAJ = [
             { huruf: ['ل'], info: 'Tepi hujung lidah bertemu gusi gigi atas.' },
             { huruf: ['ن'], info: 'Hujung lidah bertemu gusi gigi atas (sedikit di bawah Lam).' },
             { huruf: ['ر'], info: 'Hujung lidah, sedikit ke belakang daripada Nun.' },
-            { huruf: ['ط', 'د', 'ت'], info: 'Hujung lidah bertemu pangkal gigi seri atas.' },
-            { huruf: ['ص', 'س', 'ز'], info: 'Hujung lidah hampir dengan hujung gigi seri bawah.' },
-            { huruf: ['ظ', 'ذ', 'ث'], info: 'Hujung lidah bertemu hujung gigi seri atas.' }
+            { huruf: ['ط', 'د', 'ت'], info: 'Hujung lidah bertemu pangkal gigi kacip atas.' },
+            { huruf: ['ص', 'س', 'ز'], info: 'Hujung lidah hampir dengan hujung gigi kacip bawah.' },
+            { huruf: ['ظ', 'ذ', 'ث'], info: 'Hujung lidah bertemu hujung gigi kacip atas.' }
         ],
         tip: 'Pandang cermin dan perhatikan di mana hujung lidah kamu berada.'
     },
@@ -80,7 +80,7 @@ const MAKHRAJ = [
         id: 'syafatain', nama: 'Asy-Syafatain', terjemah: 'Dua bibir', arab: 'الشفتان', warna: '#D98E04',
         ringkas: 'Bunyi keluar dari dua bibir. Ada 2 tempat.',
         tempat: [
-            { huruf: ['ف'], info: 'Hujung gigi seri atas bertemu bahagian dalam bibir bawah.' },
+            { huruf: ['ف'], info: 'Hujung gigi kacip atas bertemu bahagian dalam bibir bawah.' },
             { huruf: ['و', 'ب', 'م'], info: 'Dua bibir bertemu. Wau dengan bibir dibulatkan, Ba dan Mim dengan bibir dirapatkan.' }
         ],
         tip: 'Rapatkan bibir untuk Ba dan Mim, bulatkan bibir untuk Wau.'
@@ -108,10 +108,10 @@ const ISTILAH = {
     'ل': 'Hafah al-Lisan: tepi hujung lidah dengan gusi gigi atas. Huruf zalqiyyah.',
     'ن': 'Tharaf al-Lisan (طرف اللسان): hujung lidah dengan gusi gigi atas. Huruf zalqiyyah.',
     'ر': 'Tharaf al-Lisan, sedikit ke belakang daripada Nun. Huruf zalqiyyah.',
-    'طدت': 'Huruf nit\'iyyah (نطعية): hujung lidah dengan pangkal gigi seri atas.',
-    'صسز': 'Huruf asaliyyah (أسلية): hujung lidah dengan hujung gigi seri bawah.',
-    'ظذث': 'Huruf litsawiyyah (لثوية): hujung lidah dengan hujung gigi seri atas.',
-    'ف': 'Huruf syafawiyyah (شفوية): bahagian dalam bibir bawah dengan hujung gigi seri atas.',
+    'طدت': 'Huruf nit\'iyyah (نطعية): hujung lidah dengan pangkal gigi kacip atas.',
+    'صسز': 'Huruf asaliyyah (أسلية): hujung lidah dengan hujung gigi kacip bawah.',
+    'ظذث': 'Huruf litsawiyyah (لثوية): hujung lidah dengan hujung gigi kacip atas.',
+    'ف': 'Huruf syafawiyyah (شفوية): bahagian dalam bibir bawah dengan hujung gigi kacip atas.',
     'وبم': 'Huruf syafawiyyah: dua bibir. Wau dibulatkan, Ba dan Mim dirapatkan.',
     'نم': 'Al-Khaisyum (الخيشوم): ghunnah, dengung 2 harakat pada Nun dan Mim bertasydid.'
 };
@@ -128,9 +128,9 @@ const TEMPAT_PENDEK = {
     'ل': 'Tepi hujung lidah + gusi atas',
     'ن': 'Hujung lidah + gusi atas (Nun)',
     'ر': 'Hujung lidah, lebih ke belakang (Ra)',
-    'طدت': 'Hujung lidah + pangkal gigi seri atas',
-    'صسز': 'Hujung lidah + gigi seri bawah',
-    'ظذث': 'Hujung lidah + hujung gigi seri atas',
+    'طدت': 'Hujung lidah + pangkal gigi kacip atas',
+    'صسز': 'Hujung lidah + gigi kacip bawah',
+    'ظذث': 'Hujung lidah + hujung gigi kacip atas',
     'ف': 'Gigi atas + bibir bawah',
     'وبم': 'Dua bibir'
 };

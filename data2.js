@@ -108,8 +108,8 @@ const KELIRU = [
         tajuk: 'ث · س · ص', video: 'assets/video/keliru-1.mp4',
         beza: 'ث dan س sama-sama nipis, tetapi hujung lidah untuk ث menyentuh gigi atas, manakala س dan ص hujung lidahnya berada di belakang gigi bawah. ص berbeza daripada س kerana pangkal lidah terangkat sehingga bunyinya tebal.',
         item: [
-            { h: 'ث', mk: 'lisan', tempat: 'Hujung lidah dikeluarkan sedikit lalu bertemu hujung gigi seri atas.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
-            { h: 'س', mk: 'lisan', tempat: 'Lidah didatarkan dan hujung lidah diletakkan di belakang gigi seri bawah.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', 'Sofir'] },
+            { h: 'ث', mk: 'lisan', tempat: 'Hujung lidah dikeluarkan sedikit lalu bertemu hujung gigi kacip atas.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
+            { h: 'س', mk: 'lisan', tempat: 'Lidah didatarkan dan hujung lidah diletakkan di belakang gigi kacip bawah.', sifat: ['Hams', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', 'Sofir'] },
             { h: 'ص', mk: 'lisan', tempat: 'Sama seperti س, tetapi pangkal lidah turut ditekan ke lelangit untuk menghasilkan bunyi tebal.', sifat: ['Hams', 'Rakhawah', "Isti'la'", 'Itbaq', 'Ismat', 'Sofir'] }
         ]
     },
@@ -131,18 +131,18 @@ const KELIRU = [
     },
     {
         tajuk: 'ذ · ظ · ز', video: 'assets/video/keliru-4.mp4',
-        beza: 'ذ dan ظ keluar apabila hujung lidah bertemu hujung gigi seri atas, dan ظ tebal kerana pangkal lidah terangkat. ز keluar dari hujung lidah di belakang gigi bawah dan mempunyai bunyi desiran (sofir).',
+        beza: 'ذ dan ظ keluar apabila hujung lidah bertemu hujung gigi kacip atas, dan ظ tebal kerana pangkal lidah terangkat. ز keluar dari hujung lidah di belakang gigi bawah dan mempunyai bunyi desiran (sofir).',
         item: [
-            { h: 'ذ', mk: 'lisan', tempat: 'Hujung lidah dikeluarkan sedikit lalu bertemu hujung gigi seri atas.', sifat: ['Jahr', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
+            { h: 'ذ', mk: 'lisan', tempat: 'Hujung lidah dikeluarkan sedikit lalu bertemu hujung gigi kacip atas.', sifat: ['Jahr', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat'] },
             { h: 'ظ', mk: 'lisan', tempat: 'Sama seperti ذ, tetapi pangkal lidah turut ditekan ke lelangit untuk bunyi tebal.', sifat: ['Jahr', 'Rakhawah', "Isti'la'", 'Itbaq', 'Ismat'] },
-            { h: 'ز', mk: 'lisan', tempat: 'Lidah didatarkan dan hujung lidah diletakkan di belakang gigi seri bawah.', sifat: ['Jahr', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', 'Sofir'] }
+            { h: 'ز', mk: 'lisan', tempat: 'Lidah didatarkan dan hujung lidah diletakkan di belakang gigi kacip bawah.', sifat: ['Jahr', 'Rakhawah', 'Istifal', 'Infitah', 'Ismat', 'Sofir'] }
         ]
     },
     {
         tajuk: 'ت · ط', video: 'assets/video/keliru-5.mp4',
-        beza: 'Kedua-duanya keluar apabila hujung lidah ditekan ke pangkal gigi seri atas. ت nipis, manakala ط tebal kerana lidah turut ditekan ke lelangit. ط juga mempunyai sifat jahr dan qalqalah.',
+        beza: 'Kedua-duanya keluar apabila hujung lidah ditekan ke pangkal gigi kacip atas. ت nipis, manakala ط tebal kerana lidah turut ditekan ke lelangit. ط juga mempunyai sifat jahr dan qalqalah.',
         item: [
-            { h: 'ت', mk: 'lisan', tempat: 'Hujung lidah ditekan ke pangkal gigi seri atas.', sifat: ['Syiddah', 'Hams', 'Istifal', 'Infitah', 'Ismat'] },
+            { h: 'ت', mk: 'lisan', tempat: 'Hujung lidah ditekan ke pangkal gigi kacip atas.', sifat: ['Syiddah', 'Hams', 'Istifal', 'Infitah', 'Ismat'] },
             { h: 'ط', mk: 'lisan', tempat: 'Sama seperti ت, tetapi lidah turut ditekan ke lelangit untuk bunyi tebal.', sifat: ['Jahr', 'Syiddah', "Isti'la'", 'Itbaq', 'Ismat', 'Qalqalah'] }
         ]
     },
@@ -156,10 +156,10 @@ const KELIRU = [
     },
     {
         tajuk: 'ض · ظ', video: 'assets/video/keliru-7.mp4', autoplay: true, loop: false,
-        beza: 'ض keluar dari tepi lidah yang ditekan ke gigi geraham atas, manakala ظ keluar dari hujung lidah yang bertemu gigi seri atas. Kedua-duanya tebal.',
+        beza: 'ض keluar dari tepi lidah yang ditekan ke gigi geraham atas, manakala ظ keluar dari hujung lidah yang bertemu gigi kacip atas. Kedua-duanya tebal.',
         item: [
             { h: 'ض', mk: 'lisan', tempat: 'Tepi lidah, di sebelah kiri atau kanan, ditekan ke gigi geraham atas.', sifat: ['Jahr', "Isti'la'", 'Itbaq', 'Rakhawah', 'Ismat', 'Istitolah'] },
-            { h: 'ظ', mk: 'lisan', tempat: 'Hujung lidah bertemu hujung gigi seri atas, dengan pangkal lidah terangkat.', sifat: ['Jahr', 'Rakhawah', "Isti'la'", 'Itbaq', 'Ismat'] }
+            { h: 'ظ', mk: 'lisan', tempat: 'Hujung lidah bertemu hujung gigi kacip atas, dengan pangkal lidah terangkat.', sifat: ['Jahr', 'Rakhawah', "Isti'la'", 'Itbaq', 'Ismat'] }
         ]
     }
 ];
