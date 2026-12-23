@@ -8,7 +8,7 @@ const rawak = a => a[Math.floor(Math.random() * a.length)];
 // Kocok Fisher-Yates: setiap susunan mempunyai peluang yang sama
 const kocok = a => {
     const b = [...a];
-    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]]; }
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
     return b;
 };
 
@@ -341,8 +341,109 @@ function bina_tentang() {
       <div class="tk-pasukan">${pembangun.map(kad).join('')}</div>
       <h3 class="bel-kecil tk-sub">Penyelia</h3>
       <div class="tk-pasukan dua">${penyelia.map(kad).join('')}</div>
+      <section class="mb" id="maklum-balas">
+        <h3 class="bel-kecil tk-sub">Maklum balas pengguna</h3>
+        <p class="bel-teks">Kongsikan pendapat anda tentang V-Makhraj. Komen anda akan dipaparkan kepada semua pengguna.</p>
+        <div class="mb-susun">
+          <form class="mb-borang" id="mb-borang" autocomplete="off">
+            <label class="mb-label">Penilaian anda</label>
+            <div class="mb-bintang" id="mb-bintang" role="radiogroup" aria-label="Penilaian 1 hingga 5 bintang">
+              ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" role="radio" aria-label="${n} bintang">${ik('star', 'isi')}</button>`).join('')}
+            </div>
+            <label class="mb-label" for="mb-nama">Nama (pilihan)</label>
+            <input id="mb-nama" maxlength="30" placeholder="Contoh: Aisyah, 11 tahun">
+            <label class="mb-label" for="mb-komen">Komen</label>
+            <textarea id="mb-komen" maxlength="300" rows="4" placeholder="Apa yang anda suka? Apa yang boleh diperbaiki?"></textarea>
+            <input type="text" id="mb-lapik" tabindex="-1" aria-hidden="true" class="mb-lapik">
+            <div class="mb-bawah"><small id="mb-kira">0/300</small><button type="submit" class="btn-utama" id="mb-hantar">${ik('send')} Hantar</button></div>
+            <p class="mb-mesej" id="mb-mesej" role="status"></p>
+            <p class="mb-nota">Jangan tulis maklumat peribadi seperti nombor telefon atau alamat.</p>
+          </form>
+          <div class="mb-senarai-bungkus">
+            <div class="mb-ringkas" id="mb-ringkas"></div>
+            <div class="mb-senarai" id="mb-senarai"><p class="mb-kosong">Memuatkan komen...</p></div>
+          </div>
+        </div>
+      </section>
       <p class="tk-penutup">${ik('heart')} ${TENTANG.penutup}</p>`;
+    MaklumBalas.mula();
 }
+
+// ===== MAKLUM BALAS PENGGUNA (live) =====
+// Disimpan dalam Google Sheets melalui Google Apps Script (lihat MAKLUM_BALAS_URL dalam data2.js).
+// Senarai komen dimuat semula setiap 20 saat semasa halaman Tentang Kami dibuka.
+const MaklumBalas = {
+    rating: 0, tim: null,
+    mula() {
+        const f = $('#mb-borang'); if (!f) return;
+        $('#mb-bintang').onclick = e => { const b = e.target.closest('button'); if (b) { bunyi('klik'); this.setRating(+b.dataset.n); } };
+        $('#mb-komen').oninput = e => { $('#mb-kira').textContent = `${e.target.value.length}/300`; };
+        f.onsubmit = e => { e.preventDefault(); this.hantar(); };
+        this.muat();
+        clearInterval(this.tim);
+        this.tim = setInterval(() => { if (document.body.dataset.tab === 'tentang' && !document.hidden) this.muat(); }, 20000);
+    },
+    setRating(n) {
+        this.rating = n;
+        $$('#mb-bintang button').forEach((b, i) => { b.classList.toggle('aktif', i < n); b.setAttribute('aria-checked', i === n - 1); });
+    },
+    esc: t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+    bila(ms) {
+        const s = Math.max(0, (Date.now() - ms) / 1000);
+        if (s < 60) return 'sebentar tadi';
+        if (s < 3600) return Math.floor(s / 60) + ' minit lalu';
+        if (s < 86400) return Math.floor(s / 3600) + ' jam lalu';
+        if (s < 86400 * 30) return Math.floor(s / 86400) + ' hari lalu';
+        return new Date(ms).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+    },
+    bintang(n) { return [1, 2, 3, 4, 5].map(i => `<span class="${i <= n ? 'on' : ''}">${ik('star', 'isi')}</span>`).join(''); },
+    async muat() {
+        const el = $('#mb-senarai'); if (!el) return;
+        if (!MAKLUM_BALAS_URL) { el.innerHTML = '<p class="mb-kosong">Ruangan komen belum disambungkan. (Pentadbir: isi MAKLUM_BALAS_URL dalam data2.js.)</p>'; return; }
+        try {
+            const r = await fetch(MAKLUM_BALAS_URL + '?t=' + Date.now());
+            const d = await r.json();
+            if (!d.ok) throw 0;
+            $('#mb-ringkas').innerHTML = d.jumlah ? `<b>${d.purata.toFixed(1)}</b><span class="mb-bt">${this.bintang(Math.round(d.purata))}</span><small>${d.jumlah} maklum balas</small>` : '';
+            el.innerHTML = d.senarai.length ? d.senarai.map(x => `<article class="mb-item">
+                <header><span class="mb-avatar">${this.esc((x.nama || '?').trim()[0] || '?').toUpperCase()}</span>
+                  <div><b>${this.esc(x.nama)}</b><small>${this.bila(x.masa)}</small></div>
+                  <span class="mb-bt">${this.bintang(x.rating)}</span></header>
+                <p>${this.esc(x.komen)}</p></article>`).join('')
+                : '<p class="mb-kosong">Belum ada komen. Jadilah yang pertama!</p>';
+        } catch (e) {
+            if (!el.querySelector('.mb-item')) el.innerHTML = '<p class="mb-kosong">Komen tidak dapat dimuatkan. Semak sambungan internet.</p>';
+        }
+    },
+    async hantar() {
+        const mesej = $('#mb-mesej'), btn = $('#mb-hantar');
+        const komen = $('#mb-komen').value.trim(), nama = $('#mb-nama').value.trim();
+        const tunjuk = (t, jenis) => { mesej.textContent = t; mesej.className = 'mb-mesej ' + (jenis || ''); };
+        if (!this.rating) return tunjuk('Sila pilih bilangan bintang dahulu.', 'salah');
+        if (komen.length < 3) return tunjuk('Sila tulis komen anda.', 'salah');
+        if (!MAKLUM_BALAS_URL) return tunjuk('Ruangan komen belum disambungkan.', 'salah');
+        let akhir = 0; try { akhir = +localStorage.getItem('makhraj_mb_akhir') || 0; } catch (e) { }
+        if (Date.now() - akhir < 60000) return tunjuk('Tunggu sebentar sebelum menghantar komen lagi.', 'salah');
+        btn.disabled = true; tunjuk('Menghantar...');
+        const badan = JSON.stringify({ nama, komen, rating: this.rating, lapik: $('#mb-lapik').value });
+        let ok = false, dipapar = true;
+        try {
+            const r = await fetch(MAKLUM_BALAS_URL, { method: 'POST', body: badan });
+            const d = await r.json(); ok = d.ok; dipapar = d.dipapar !== false;
+            if (!ok) tunjuk(d.ralat || 'Komen tidak dapat dihantar.', 'salah');
+        } catch (e) {
+            // sesetengah pelayar menyekat bacaan jawapan; hantar semula tanpa membaca jawapan
+            try { await fetch(MAKLUM_BALAS_URL, { method: 'POST', mode: 'no-cors', body: badan }); ok = true; } catch (e2) { tunjuk('Tiada sambungan internet. Cuba lagi.', 'salah'); }
+        }
+        btn.disabled = false;
+        if (!ok) return;
+        try { localStorage.setItem('makhraj_mb_akhir', Date.now()); } catch (e) { }
+        $('#mb-komen').value = ''; $('#mb-kira').textContent = '0/300'; this.setRating(0);
+        bunyi('betul'); confetti(14);
+        tunjuk(dipapar ? 'Terima kasih! Komen anda telah dihantar.' : 'Terima kasih! Komen anda akan dipaparkan selepas disemak.', 'ok');
+        setTimeout(() => this.muat(), 1200);
+    }
+};
 
 function tunjukTahukah(m) {
     bukaModal(`<div class="tahukah" style="--w:${m.warna}">
@@ -378,8 +479,8 @@ function bukaDetail(id) {
           <p class="istilah">${ISTILAH[t.huruf.join('')] || ''}</p>
           <div class="chip-baris">
             ${t.huruf.map(h => m.id === 'jauf' // Al-Jauf: huruf asal sahaja, tiada kotak kedua
-        ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
-        : `<div class="huruf-pasang">
+                ? `<button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>`
+                : `<div class="huruf-pasang">
               <button class="chip arab" data-h="${h}" title="Dengar huruf">${h}<small>${NAMA_HURUF[h]}</small></button>
               <button class="chip chip-sukun arab" data-h="${h}" data-sukun="1" title="Dengar sebutan ${labelSukun(m.id).toLowerCase()}">${bacaSukun(h, m.id)}</button>
             </div>`).join('')}
