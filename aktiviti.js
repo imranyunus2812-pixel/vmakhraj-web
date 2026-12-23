@@ -34,7 +34,7 @@ function bina_takrif() {
     el.innerHTML = `
       <div class="tk-grid">${TAKRIF.kad.map((k, i) => `<article class="tk-kad"><span class="tk-no">${i + 1}</span><h3>${k.t}</h3><p>${k.p}</p></article>`).join('')}</div>
       <h3 class="bel-kecil">Makhraj am dan makhraj khas</h3>
-      <p class="bel-teks">${TAKRIF.amKhas}</p>
+      <div class="bel-teks tk-amkhas">${TAKRIF.amKhas}</div>
       <div class="tk-jadual">
         <div class="tk-kepala"><span>Makhraj am</span><span>Makhraj khas</span><span>Huruf</span></div>
         ${baris}

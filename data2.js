@@ -19,7 +19,11 @@ const TAKRIF = {
         { t: 'Makhraj <i>muhaqqaq</i>', p: 'Makhraj yang dapat dikenal pasti tempat keluarnya, seperti suara huruf yang keluar dari rongga mulut, kerongkong, lidah, bibir dan hidung. Semua 28 huruf hijaiyah adalah huruf yang mempunyai tempat keluar yang dapat ditentukan (<i>muhaqqaq</i>).' },
         { t: 'Makhraj <i>muqaddar</i>', p: 'Makhraj <i>muqaddar</i> ialah makhraj yang tidak dapat dipastikan dengan tepat tempat keluarnya, hanya dianggarkan. Contohnya tiga bunyi mad: alif [<bdi class="arab">ا</bdi>] selepas baris fathah, ya\' [<bdi class="arab">ي</bdi>] sukun selepas kasrah dan wau [<bdi class="arab">و</bdi>] sukun selepas dhommah.' }
     ],
-    amKhas: 'Makhraj am ialah kawasan besar tempat huruf keluar, dan jumlahnya lima. Di dalam setiap kawasan itu ada tempat yang lebih tepat, dipanggil makhraj khas, dan jumlahnya 17.',
+    // Teks bahagian "Makhraj am dan makhraj khas" (HTML: setiap <p> ialah satu perenggan)
+    amKhas: `<p>Berdasarkan kepada apa yang telah disepakati oleh para Qurra' (ulama tajwid) dan Lughawiyin (ulama Bahasa Arab) yang diterajui oleh Imam Al-Jazari (wafat 833H) dan Al-Khalil bin Ahmad (wafat 170H/791M), sebutan suara huruf-huruf al-Quran itu terbahagi kepada <b>5 anggota Makhraj Am</b> dan <b>17 Makhraj Khas</b>.</p>
+      <p>5 anggota am itu ialah: Dua bibir (<bdi class="arab">الشفتان</bdi>), Lidah (<bdi class="arab">اللسان</bdi>), Kerongkong (<bdi class="arab">الحلق</bdi>), Rongga (<bdi class="arab">الجوف</bdi>) dan Pangkal hidung (<bdi class="arab">الخيشوم</bdi>).</p>
+      <p>Makhraj-makhraj am ini adalah anggota tempat keluar huruf itu secara am dan ia mempunyai cara penyebutan setiap satu yang memperjelaskan tempat keluar bunyi huruf itu secara terperinci. Ini dinamakan sebagai makhraj khas.</p>
+      <p>Pembahagian 5 makhraj am kepada 17 makhraj khas boleh dijelaskan seperti berikut:</p>`,
     jumlah: 'Jumlah keseluruhan ialah 30 bunyi huruf: 28 huruf hijaiyah bersama bunyi mad dan bunyi ghunnah.'
 };
 

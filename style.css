@@ -9411,3 +9411,13 @@ body:has(#modal:not([hidden])) .maskot-panduan {
 .tk-kad h3 i {
     margin-left: .3em;
 }
+
+.tk-amkhas p {
+    margin: 0 0 10px;
+}
+
+.tk-amkhas bdi.arab {
+    font-size: 1.2em;
+    line-height: 1;
+    padding: 0 2px;
+}
