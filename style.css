@@ -9421,3 +9421,20 @@ body:has(#modal:not([hidden])) .maskot-panduan {
     line-height: 1;
     padding: 0 2px;
 }
+
+/* Kotak untuk teks "Makhraj am dan makhraj khas" */
+.tk-amkhas {
+    background: var(--kad);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: var(--bayang);
+    padding: 18px 22px 8px;
+    margin: 8px 0 18px;
+}
+
+@media (max-width: 520px) {
+    .tk-amkhas {
+        padding: 14px 16px 4px;
+        border-radius: 18px;
+    }
+}
