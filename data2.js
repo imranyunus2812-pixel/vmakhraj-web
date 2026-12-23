@@ -16,8 +16,8 @@ const FAIL_AUDIO = {
 const TAKRIF = {
     kad: [
         { t: 'Maksud makhraj', p: 'Makhraj ialah tempat bunyi sesuatu huruf hijaiyah keluar. Setiap huruf mempunyai tempat keluarnya sendiri, dan tempat itulah yang membezakannya daripada huruf yang lain.' },
-        { t: 'Makhraj muhaqqaq', p: 'Tempat keluar yang boleh dikenal pasti dengan tepat. Huruf-huruf yang bunyinya keluar dari tekak, lidah dan bibir termasuk dalam jenis ini.' },
-        { t: 'Makhraj muqaddar', p: 'Tempat keluar yang tidak dapat dipastikan dengan tepat, hanya dianggarkan. Contohnya tiga bunyi mad: alif selepas baris fathah, ya sukun selepas kasrah dan wau sukun selepas dammah.' }
+        { t: 'Makhraj <i>muhaqqaq</i>', p: 'Makhraj yang dapat dikenal pasti tempat keluarnya, seperti suara huruf yang keluar dari rongga mulut, kerongkong, lidah, bibir dan hidung. Semua 28 huruf hijaiyah adalah huruf yang mempunyai tempat keluar yang dapat ditentukan (<i>muhaqqaq</i>).' },
+        { t: 'Makhraj <i>muqaddar</i>', p: 'Makhraj <i>muqaddar</i> ialah makhraj yang tidak dapat dipastikan dengan tepat tempat keluarnya, hanya dianggarkan. Contohnya tiga bunyi mad: alif [<bdi class="arab">ا</bdi>] selepas baris fathah, ya\' [<bdi class="arab">ي</bdi>] sukun selepas kasrah dan wau [<bdi class="arab">و</bdi>] sukun selepas dhommah.' }
     ],
     amKhas: 'Makhraj am ialah kawasan besar tempat huruf keluar, dan jumlahnya lima. Di dalam setiap kawasan itu ada tempat yang lebih tepat, dipanggil makhraj khas, dan jumlahnya 17.',
     jumlah: 'Jumlah keseluruhan ialah 30 bunyi huruf: 28 huruf hijaiyah bersama bunyi mad dan bunyi ghunnah.'

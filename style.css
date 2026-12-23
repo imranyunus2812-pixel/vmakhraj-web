@@ -9401,3 +9401,13 @@ body:has(#modal:not([hidden])) .maskot-panduan {
         width: calc(50% - 5px);
     }
 }
+
+.tk-kad p bdi.arab {
+    font-size: 1.25em;
+    line-height: 1;
+    padding: 0 2px;
+}
+
+.tk-kad h3 i {
+    margin-left: .3em;
+}
