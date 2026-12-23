@@ -180,11 +180,11 @@ const AYAT = [
 // Kepala dilukis menghadap ke kiri (lihat KEPALA_SVG). Jika kamu letak gambar sebenar di assets/kepala.png,
 // laraskan nombor ini supaya bulatan berada di tempat yang betul.
 const ZON_KEPALA = {
-    khaisyum:  { x: 36, y: 36, no: 1 },   // rongga hidung
+    khaisyum: { x: 36, y: 36, no: 1 },   // rongga hidung
     syafatain: { x: 21, y: 54, no: 2 },   // bibir
-    lisan:     { x: 41, y: 59, no: 3 },   // lidah
-    jauf:      { x: 56, y: 50, no: 4 },   // rongga mulut
-    halq:      { x: 69, y: 75, no: 5 }    // kerongkong
+    lisan: { x: 41, y: 59, no: 3 },   // lidah
+    jauf: { x: 56, y: 50, no: 4 },   // rongga mulut
+    halq: { x: 69, y: 75, no: 5 }    // kerongkong
 };
 // Lakaran keratan sisi kepala (viewBox 0 0 200 240). Setiap bahagian ada data-mk supaya boleh diserlahkan.
 const KEPALA_SVG = `
@@ -223,4 +223,4 @@ const PASUKAN = [
 // ===== MAKLUM BALAS (halaman Tentang Kami) =====
 // Tampal "Web app URL" daripada skrip MaklumBalasVMakhraj.gs (Google Apps Script) di sini.
 // Jika kosong, borang dipaparkan tetapi komen tidak boleh dihantar.
-const MAKLUM_BALAS_URL = '';
+const MAKLUM_BALAS_URL = 'https://script.google.com/macros/s/AKfycbxTZT_QMt7aZOj5r-D5S42nFXuOt3d_ANWM4qanPlEjzgbwRdJQHZlHbFJG9anXGA5m/exec';

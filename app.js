@@ -341,9 +341,18 @@ function bina_tentang() {
       <div class="tk-pasukan">${pembangun.map(kad).join('')}</div>
       <h3 class="bel-kecil tk-sub">Penyelia</h3>
       <div class="tk-pasukan dua">${penyelia.map(kad).join('')}</div>
+      <p class="tk-penutup">${ik('heart')} ${TENTANG.penutup}</p>`;
+}
+
+// ===== HALAMAN MAKLUM BALAS =====
+function bina_maklumbalas() {
+    const el = $('#view-maklumbalas'); if (!el) return;
+    el.innerHTML = `
+      <div class="tk-hero">
+        <h2 class="tajuk">Maklum Balas</h2>
+        <p class="sub">Kongsikan pendapat anda tentang V-Makhraj. Komen anda akan dipaparkan kepada semua pengguna.</p>
+      </div>
       <section class="mb" id="maklum-balas">
-        <h3 class="bel-kecil tk-sub">Maklum balas pengguna</h3>
-        <p class="bel-teks">Kongsikan pendapat anda tentang V-Makhraj. Komen anda akan dipaparkan kepada semua pengguna.</p>
         <div class="mb-susun">
           <form class="mb-borang" id="mb-borang" autocomplete="off">
             <label class="mb-label">Penilaian anda</label>
@@ -365,13 +374,13 @@ function bina_tentang() {
           </div>
         </div>
       </section>
-      <p class="tk-penutup">${ik('heart')} ${TENTANG.penutup}</p>`;
+`;
     MaklumBalas.mula();
 }
 
 // ===== MAKLUM BALAS PENGGUNA (live) =====
 // Disimpan dalam Google Sheets melalui Google Apps Script (lihat MAKLUM_BALAS_URL dalam data2.js).
-// Senarai komen dimuat semula setiap 20 saat semasa halaman Tentang Kami dibuka.
+// Senarai komen dimuat semula setiap 20 saat semasa halaman Maklum Balas dibuka.
 const MaklumBalas = {
     rating: 0, tim: null,
     mula() {
@@ -381,7 +390,7 @@ const MaklumBalas = {
         f.onsubmit = e => { e.preventDefault(); this.hantar(); };
         this.muat();
         clearInterval(this.tim);
-        this.tim = setInterval(() => { if (document.body.dataset.tab === 'tentang' && !document.hidden) this.muat(); }, 20000);
+        this.tim = setInterval(() => { if (document.body.dataset.tab === 'maklumbalas' && !document.hidden) this.muat(); }, 20000);
     },
     setRating(n) {
         this.rating = n;
@@ -863,7 +872,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const awal = location.hash.slice(1);
     bina_tentang();
-    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi', 'perbandingan', 'skor', 'tentang'].includes(awal) ? awal : 'home');
+    bina_maklumbalas();
+    papar(['home', 'belajar', 'model3d', 'aktiviti', 'game', 'padanan', 'susun', 'seret', 'sembunyi', 'perbandingan', 'skor', 'tentang', 'maklumbalas'].includes(awal) ? awal : 'home');
 });
 // ===== PWA: daftar service worker (bukan dalam aplikasi Android, yang memuatkan fail terus dari APK) =====
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
